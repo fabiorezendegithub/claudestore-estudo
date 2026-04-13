@@ -1,0 +1,26 @@
+## .NET / C#
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.DotSettings.user
+
+## Logs
+*.log
+
+## NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+packages/
+
+## Rider
+.idea/
+
+## VS Code
+.vscode/
+
+## OS
+.DS_Store
+Thumbs.db
