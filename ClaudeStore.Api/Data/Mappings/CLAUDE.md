@@ -1,0 +1,11 @@
+## Regras Gerais
+- Os mapeamentos devem seguir a nomenclatura PascalCase, aonde deve conter `{NomeDaEntidade}Map.cs`
+- Os mapeamentos devem ficar sempre na pasta `Data/Mappings`
+- Os mapeamentos devem ser implementados usando a interface `IEntityTypeConfiguration<T>` do Entity Framework Core.
+- Em IsRequired, deve sempre ser utilizado `IsRequered(true)` ou `IsRequired(false)`, nunca deixar sem o parâmetro.
+- Sempre utilize `HasColumnType` para definir o tipo da coluna no banco de dados, mesmo que seja um tipo padrão. 
+- Nunca utilize o tamanho do campo em `HasColumnType`, deixe isso em `HasMaxLength`
+- Sempre deixe `HasColumnType` antes de `HasMaxLength`
+- O nome da tabela sempre deverá ser definido utilizando `ToTable("NomeDaTabela")`
+- O nome da tabela sempre será o mesmo nome da entidade, sem pluralização, e sem o prefixo "Tb" ou "Tbl"
+- O nome da tabela sempre virá antes de qualquer configuração de propriedade
