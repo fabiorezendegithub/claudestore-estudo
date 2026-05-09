@@ -1,5 +1,7 @@
 using ClaudeStore.Api.Data;
 using ClaudeStore.Core.Models;
+using ClaudeStore.Core.Requests.Categories;
+using ClaudeStore.Core.Responses;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,42 +25,20 @@ app.UseSwaggerUI();
 app.MapGet("/", () => "Hello World!");
 
 app.MapPost(
-    "v1/transactions",
-    (Request request, Handler handler) 
-    => handler.Handle(request))
-    .WithName("CreateTransaction")
-    .WithSummary("Cria uma nova transação")
-    .Produces<Response>();
-
-app.MapPost(
     "v1/categories",
-    (Request request, Handler handler)
+    (CreateCategoryRequest request, Handler handler)
     => handler.Handle(request))
     .WithName("Categories: Create")
     .WithSummary("Cria uma nova categoria")
-    .Produces<Response>();
+    .Produces<Response<Category>>();
 
 app.Run();
 
 
-//REQUEST
-public class Request
-{
-    public string Title { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-}
-
-// RESPONSE
-public class Response
-{
-    public long Id { get; set; }
-    public string Title { get; set; } = string.Empty;
-}
-
 //HANDLER
 public class Handler(AppDbContext context)
 {
-    public Response Handle(Request request)
+    public Response<Category> Handle(CreateCategoryRequest request)
     {
         var category = new Category
         {
@@ -69,10 +49,9 @@ public class Handler(AppDbContext context)
         context.Categories.Add(category);
         context.SaveChanges();
 
-        return new Response
-        {
-            Id = category.Id,
-            Title = category.Title
+        return new Response<Category>
+        {            
+            Data = category,
         };
     }   
 }
