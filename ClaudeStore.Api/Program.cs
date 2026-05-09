@@ -1,4 +1,13 @@
+using ClaudeStore.Api.Data;
+using ClaudeStore.Core.Models;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(connectionString));
 
 builder.Services.AddTransient<Handler>();
 
@@ -21,6 +30,13 @@ app.MapPost(
     .WithSummary("Cria uma nova transação")
     .Produces<Response>();
 
+app.MapPost(
+    "v1/categories",
+    (Request request, Handler handler)
+    => handler.Handle(request))
+    .WithName("Categories: Create")
+    .WithSummary("Cria uma nova categoria")
+    .Produces<Response>();
 
 app.Run();
 
@@ -29,10 +45,7 @@ app.Run();
 public class Request
 {
     public string Title { get; set; } = string.Empty;
-    public int Type { get; set; }
-    public decimal Among { get; set; }
-    public long CategoryId {get; set; }
-    public string UserId { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
 }
 
 // RESPONSE
@@ -43,16 +56,23 @@ public class Response
 }
 
 //HANDLER
-public class Handler
+public class Handler(AppDbContext context)
 {
     public Response Handle(Request request)
     {
-        // Lógica para criar uma nova transação
-        // Persiste no banco
+        var category = new Category
+        {
+            Title = request.Title,
+            Description = request.Description
+        };  
+        
+        context.Categories.Add(category);
+        context.SaveChanges();
+
         return new Response
         {
-            Id = 4,
-            Title = request.Title
+            Id = category.Id,
+            Title = category.Title
         };
     }   
 }
