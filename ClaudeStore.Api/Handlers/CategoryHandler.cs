@@ -3,12 +3,13 @@ using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
 using ClaudeStore.Core.Requests.Categories;
 using ClaudeStore.Core.Responses;
+using Microsoft.EntityFrameworkCore;
 
 namespace ClaudeStore.Api.Handlers;
 
 public class CategoryHandler(AppDbContext context) : ICategoryHandler
 {
-    public async Task<Response<Category>> CreateAsync(CreateCategoryRequest request)
+    public async Task<Response<Category?>> CreateAsync(CreateCategoryRequest request)
     {
         try
         {
@@ -22,33 +23,108 @@ public class CategoryHandler(AppDbContext context) : ICategoryHandler
             await context.Categories.AddAsync(category);
             await context.SaveChangesAsync();
 
-            return new Response<Category>(category);
+            return new Response<Category?>(category);
 
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex);
-            throw new Exception("Falha ao criar a categoria.");
+            return new Response<Category?>(null, 500, $"Não foi possível criar uma categoria: {ex.Message}");
         }
     }
 
-    public Task<Response<Category>> DeleteAsync(DeleteCategoryRequest request)
+    public async Task<Response<Category?>> UpdateAsync(UpdateCategoryRequest request)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var category = await context
+                .Categories
+                .FirstOrDefaultAsync(x => x.Id == request.Id &&
+                                     x.UserId == request.UserId);
+
+            if (category is null) 
+                return new Response<Category?>(null, 404, "Categoria não encontrada");
+
+            category.Title = request.Title;
+            category.Description = request.Description;
+
+            context.Categories.Update(category);
+            await context.SaveChangesAsync();
+
+            return new Response<Category?>(category, 200, "Categoria atualizada com sucesso");
+        }
+        catch (Exception ex)
+        {
+            return new Response<Category?>(null, 500, $"Não foi possível atualizar a categoria: {ex.Message}");
+        }
     }
 
-    public Task<Response<List<Category>>> GetAllAsync(GetAllCategoriesRequest request)
+    public async Task<Response<Category?>> DeleteAsync(DeleteCategoryRequest request)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var category = await context
+                .Categories
+                .FirstOrDefaultAsync(x => x.Id == request.Id &&
+                                     x.UserId == request.UserId);
+
+            if(category is null) 
+                return new Response<Category?>(null, 404, "Categoria não encontrada");
+
+            context.Categories.Remove(category);
+            await context.SaveChangesAsync();
+
+            return new Response<Category?>(category, 200, "Categoria removida com sucesso");
+        }
+        catch (Exception ex)
+        {
+            return new Response<Category?>(null, 500, $"Não foi possível remover a categoria: {ex.Message}");
+        }
     }
 
-    public Task<Response<Category>> GetByIdAsync(GetByIdCategoryRequest request)
+    public async Task<Response<Category?>> GetByIdAsync(GetByIdCategoryRequest request)
     {
-        throw new NotImplementedException();
-    }
+        try
+        {
+            var category = await context
+            .Categories
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == request.Id &&
+                                     x.UserId == request.UserId);
 
-    public Task<Response<Category>> UpdateAsync(UpdateCategoryRequest request)
+            return category is null
+                ? new Response<Category?>(null, 404, "Categoria não encontrada")
+                : new Response<Category?>(category, 200, "Categoria encontrada com sucesso");
+        }
+        catch (Exception ex)
+        {
+            return new Response<Category?>(null, 500, $"Não foi possível obter a categoria: {ex.Message}");
+        }
+
+    }
+    public async Task<PagedResponse<List<Category>>> GetAllAsync(GetAllCategoriesRequest request)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var query = context
+                .Categories
+                .AsNoTracking()
+                .Where(x => x.UserId == request.UserId);
+
+            var categories = await query
+                .Skip((request.PageNumber - 1) * request.PageSize)
+                .Take(request.PageSize)
+                .OrderBy(x => x.Title)
+                .ToListAsync();
+
+            var count = await query
+                .CountAsync();
+
+            return new PagedResponse<List<Category>>(categories, count, request.PageNumber, request.PageSize);
+        }
+        catch (Exception ex)
+        {
+            return new PagedResponse<List<Category>>(null, 500, $"Não foi possível obter as categorias: {ex.Message}");
+        }
+
     }
 }

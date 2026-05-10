@@ -22,6 +22,7 @@ public class Response<TData>
 
     public TData? Data { get; set; }
     public string? Message { get; set; } = string.Empty;
+    public int Code => _code;
 
     [JsonIgnore]
     public bool IsSuccess
