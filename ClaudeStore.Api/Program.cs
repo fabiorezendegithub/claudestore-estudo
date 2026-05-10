@@ -1,4 +1,6 @@
 using ClaudeStore.Api.Data;
+using ClaudeStore.Api.Handlers;
+using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
 using ClaudeStore.Core.Requests.Categories;
 using ClaudeStore.Core.Responses;
@@ -11,7 +13,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-builder.Services.AddTransient<Handler>();
+builder.Services.AddTransient<ICategoryHandler, CategoryHandler>();
 
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
@@ -26,8 +28,8 @@ app.MapGet("/", () => "Hello World!");
 
 app.MapPost(
     "v1/categories",
-    (CreateCategoryRequest request, Handler handler)
-    => handler.Handle(request))
+    (CreateCategoryRequest request, ICategoryHandler handler)
+    => handler.CreateAsync(request))
     .WithName("Categories: Create")
     .WithSummary("Cria uma nova categoria")
     .Produces<Response<Category>>();
@@ -35,23 +37,3 @@ app.MapPost(
 app.Run();
 
 
-//HANDLER
-public class Handler(AppDbContext context)
-{
-    public Response<Category> Handle(CreateCategoryRequest request)
-    {
-        var category = new Category
-        {
-            Title = request.Title,
-            Description = request.Description
-        };  
-        
-        context.Categories.Add(category);
-        context.SaveChanges();
-
-        return new Response<Category>
-        {            
-            Data = category,
-        };
-    }   
-}
