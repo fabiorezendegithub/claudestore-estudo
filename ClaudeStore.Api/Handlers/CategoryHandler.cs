@@ -46,6 +46,7 @@ public class CategoryHandler(AppDbContext context) : ICategoryHandler
 
             category.Title = request.Title;
             category.Description = request.Description;
+            category.UpdateAtUtc = DateTime.UtcNow;
 
             context.Categories.Update(category);
             await context.SaveChangesAsync();
