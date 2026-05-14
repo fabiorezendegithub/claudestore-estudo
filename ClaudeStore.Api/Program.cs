@@ -29,11 +29,16 @@ builder.Services.AddTransient<ITransactionHandler, TransactionHandler>();
 
 var app = builder.Build();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapOpenApi();
 app.UseSwagger();
 app.UseSwaggerUI();
 
 app.MapEndpoints();
+
+
 
 app.Run();
 
