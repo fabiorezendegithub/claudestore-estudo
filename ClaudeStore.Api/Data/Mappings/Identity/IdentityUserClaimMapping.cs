@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ClaudeStore.Api.Data.Mappings.Identity;
 
-public class IdentityUserClaimMap : IEntityTypeConfiguration<IdentityUserClaim<long>>
+public class IdentityUserClaimMapping : IEntityTypeConfiguration<IdentityUserClaim<long>>
 {
     public void Configure(EntityTypeBuilder<IdentityUserClaim<long>> builder)
     {

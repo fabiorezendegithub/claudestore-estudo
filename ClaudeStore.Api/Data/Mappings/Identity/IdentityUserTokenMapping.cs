@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ClaudeStore.Api.Data.Mappings.Identity;
 
-public class IdentityUserTokenMap : IEntityTypeConfiguration<IdentityUserToken<long>>
+public class IdentityUserTokenMapping : IEntityTypeConfiguration<IdentityUserToken<long>>
 {
     public void Configure(EntityTypeBuilder<IdentityUserToken<long>> builder)
     {

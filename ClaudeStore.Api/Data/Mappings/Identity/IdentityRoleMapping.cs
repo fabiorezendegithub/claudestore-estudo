@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ClaudeStore.Api.Data.Mappings.Identity;
 
-public class IdentityRoleMap : IEntityTypeConfiguration<IdentityRole<long>>
+public class IdentityRoleMapping : IEntityTypeConfiguration<IdentityRole<long>>
 {
     public void Configure(EntityTypeBuilder<IdentityRole<long>> builder)
     {
