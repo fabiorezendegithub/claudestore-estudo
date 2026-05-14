@@ -1,5 +1,5 @@
 ## Regras Gerais
-- Os mapeamentos devem seguir a nomenclatura PascalCase, aonde deve conter `{NomeDaEntidade}Map.cs`
+- Os mapeamentos devem seguir a nomenclatura PascalCase, aonde deve conter `{NomeDaEntidade}Mapping.cs`
 - Os mapeamentos devem ficar sempre na pasta `Data/Mappings`
 - Os mapeamentos devem ser implementados usando a interface `IEntityTypeConfiguration<T>` do Entity Framework Core.
 - Em IsRequired, deve sempre ser utilizado `IsRequered(true)` ou `IsRequired(false)`, nunca deixar sem o parâmetro.
