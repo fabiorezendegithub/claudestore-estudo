@@ -2,9 +2,7 @@ using ClaudeStore.Api.Data;
 using ClaudeStore.Api.Endpoints;
 using ClaudeStore.Api.Handlers;
 using ClaudeStore.Core.Handlers;
-using ClaudeStore.Core.Models;
-using ClaudeStore.Core.Requests.Categories;
-using ClaudeStore.Core.Responses;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +14,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddTransient<ICategoryHandler, CategoryHandler>();
 builder.Services.AddTransient<ITransactionHandler, TransactionHandler>();
+
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+builder.Services.AddAuthorization();
 
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
