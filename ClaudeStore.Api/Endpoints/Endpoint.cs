@@ -1,11 +1,12 @@
 ﻿using ClaudeStore.Api.Common.Api;
 using ClaudeStore.Api.Endpoints.Categories;
+using ClaudeStore.Api.Endpoints.Transactions;
 
 namespace ClaudeStore.Api.Endpoints;
 
 public static class Endpoint
 {
-    public static void MapEndpoints(this WebApplication app) 
+    public static void MapEndpoints(this WebApplication app)
     {
         var endpoints = app
             .MapGroup("");
@@ -21,6 +22,14 @@ public static class Endpoint
             .MapEndpoint<DeleteCategoryEndpoint>()
             .MapEndpoint<GetCategoryByIdEndpoint>()
             .MapEndpoint<GetAllCategoriesEndpoint>();
+
+        endpoints.MapGroup("v1/transactions")
+            .WithTags("Transactions")
+            .MapEndpoint<CreateTransactionEndpoint>()
+            .MapEndpoint<UpdateTransactionEndpoint>()
+            .MapEndpoint<DeleteTransactionEndpoint>()
+            .MapEndpoint<GetTransactionByIdEndpoint>()
+            .MapEndpoint<GetTransactionsByPeriodEndpoint>();
     }
 
     private static IEndpointRouteBuilder MapEndpoint<TEndpoint>(this IEndpointRouteBuilder app) where TEndpoint : IEndpoint
