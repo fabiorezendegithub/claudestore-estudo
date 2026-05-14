@@ -37,7 +37,9 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.MapEndpoints();
-
+app.MapGroup("v1/Identity")
+    .WithTags("Identity")
+    .MapIdentityApi<User>();
 
 
 app.Run();
