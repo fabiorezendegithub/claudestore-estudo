@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ClaudeStore.Api.Common.Api;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
@@ -21,6 +22,7 @@ public class GetTransactionsByPeriodEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         ITransactionHandler handler,
+        ClaimsPrincipal user,
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 10,
         [FromQuery] DateTime? startDate = null,
@@ -28,7 +30,7 @@ public class GetTransactionsByPeriodEndpoint : IEndpoint
     {
         var request = new GetTransactionByPeriodRequest
         {
-            UserId = "teste",
+            UserId = user.Identity?.Name ?? string.Empty,
             PageNumber = pageNumber,
             PageSize = pageSize,
             StartDate = startDate,

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ClaudeStore.Api.Common.Api;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
@@ -20,9 +21,10 @@ public class CreateTransactionEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         ITransactionHandler handler,
-        CreateTransactionRequest request)
+        CreateTransactionRequest request,
+        ClaimsPrincipal user)
     {
-        request.UserId = "teste";
+        request.UserId = user.Identity?.Name ?? string.Empty;
         var result = await handler.CreateAsync(request);
 
         return result.IsSuccess

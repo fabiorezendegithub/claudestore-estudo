@@ -1,4 +1,5 @@
-﻿using ClaudeStore.Api.Common.Api;
+﻿using System.Security.Claims;
+using ClaudeStore.Api.Common.Api;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
 using ClaudeStore.Core.Requests.Categories;
@@ -21,10 +22,11 @@ public class UpdateCategoryEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
        ICategoryHandler handler,
        UpdateCategoryRequest request,
-       long id)
+       long id,
+       ClaimsPrincipal user)
     {
         request.Id = id;
-        request.UserId = "teste";
+        request.UserId = user.Identity?.Name ?? string.Empty;
 
         var result = await handler.UpdateAsync(request);
 

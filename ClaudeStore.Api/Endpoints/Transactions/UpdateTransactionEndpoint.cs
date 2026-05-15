@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ClaudeStore.Api.Common.Api;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
@@ -21,10 +22,11 @@ public class UpdateTransactionEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         ITransactionHandler handler,
         UpdateTransactionRequest request,
-        long id)
+        long id,
+        ClaimsPrincipal user)
     {
         request.Id = id;
-        request.UserId = "teste";
+        request.UserId = user.Identity?.Name ?? string.Empty;
 
         var result = await handler.UpdateAsync(request);
 

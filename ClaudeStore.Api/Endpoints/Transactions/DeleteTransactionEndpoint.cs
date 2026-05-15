@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ClaudeStore.Api.Common.Api;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
@@ -20,12 +21,13 @@ public class DeleteTransactionEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         ITransactionHandler handler,
-        long id)
+        long id,
+        ClaimsPrincipal user)
     {
         var request = new DeleteTransactionRequest
         {
             Id = id,
-            UserId = "teste"
+            UserId = user.Identity?.Name ?? string.Empty
         };
 
         var result = await handler.DeleteAsync(request);

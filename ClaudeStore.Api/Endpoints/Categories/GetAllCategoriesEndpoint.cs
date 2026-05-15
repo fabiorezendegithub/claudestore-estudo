@@ -1,4 +1,5 @@
-﻿using ClaudeStore.Api.Common.Api;
+﻿using System.Security.Claims;
+using ClaudeStore.Api.Common.Api;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
 using ClaudeStore.Core.Requests.Categories;
@@ -21,12 +22,13 @@ public class GetAllCategoriesEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
        ICategoryHandler handler,
+       ClaimsPrincipal user,
        [FromQuery] int pageNumber = 1,
        [FromQuery] int pageSize = 10)
     {
         var request = new GetAllCategoriesRequest()
         {
-            UserId = "teste",
+            UserId = user.Identity?.Name ?? string.Empty,
             PageNumber = pageNumber,
             PageSize = pageSize
         };

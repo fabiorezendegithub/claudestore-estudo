@@ -1,4 +1,5 @@
-﻿using ClaudeStore.Api.Common.Api;
+﻿using System.Security.Claims;
+using ClaudeStore.Api.Common.Api;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
 using ClaudeStore.Core.Requests.Categories;
@@ -20,12 +21,13 @@ public class GetCategoryByIdEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         ICategoryHandler handler,
-        long id)
+        long id,
+        ClaimsPrincipal user)
     {
         var request = new GetByIdCategoryRequest()
         {
             Id = id,
-            UserId = "teste"
+            UserId = user.Identity?.Name ?? string.Empty
         };
 
         var result = await handler.GetByIdAsync(request);
