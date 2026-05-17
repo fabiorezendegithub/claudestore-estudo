@@ -35,7 +35,7 @@ public static class BuilderExtension
         builder.Services.AddAuthorization();
     }
 
-    public static void AddDataContext(
+    public static void AddDataContexts(
         this WebApplicationBuilder builder)
     {
         builder.Services.AddDbContext<AppDbContext>(options =>
