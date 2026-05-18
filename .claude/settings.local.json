@@ -4,7 +4,9 @@
       "Bash(dotnet build *)",
       "PowerShell(Get-ChildItem -Path \"C:\\\\dev\\\\ClaudeStore\" -Recurse -Directory | Where-Object { $_.Name -match \"\\(Mapping|Configuration|Config\\)\" } | Select-Object FullName)",
       "Bash(New-Item *)",
-      "PowerShell(dotnet build *)"
+      "PowerShell(dotnet build *)",
+      "Bash(dotnet run *)",
+      "PowerShell(Get-NetTCPConnection *)"
     ]
   }
 }

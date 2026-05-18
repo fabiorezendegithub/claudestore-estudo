@@ -27,7 +27,7 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
             await context.Transactions.AddAsync(transaction);
             await context.SaveChangesAsync();
 
-            return new Response<Transaction?>(transaction);
+            return new Response<Transaction?>(transaction, 201, $"Transação criada com sucesso.");
         }
         catch (Exception ex)
         {

@@ -22,7 +22,5 @@ public static class AppExtension
     public static void UseDocumentation(this WebApplication app)
     {
         app.MapOpenApi();
-        app.UseSwagger();
-        app.UseSwaggerUI();
     }
 }
