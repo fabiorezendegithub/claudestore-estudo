@@ -1,0 +1,43 @@
+﻿@page "/register"
+@layout HeadLessLayout
+
+<PageTitle>ClaudeStore - Registrar</PageTitle>
+
+<MudGrid Justify="Justify.Center" AlignItems="AlignItems.Center" Style="min-height:70vh;">
+	<MudItem xs="12" sm="12" md="8" lg="6" xl="6" xxl="6">
+		<MudPaper Class="mud-width-full pa-8" Elevation="4">
+			<MudStack AlignItems="AlignItems.Center" Spacing="4">
+				<img src="images/finance-fundo-transparente.png" alt="ClaudeStore - Controle Financeiro" width="200" />
+				<MudText Typo="Typo.h5">Registre-se</MudText>
+			</MudStack>
+			<MudForm @ref="_mudForm">
+				<MudTextField T="string" Label="Email"
+							  InputType="InputType.Email"
+							  Required="true"
+							  RequiredError="Informe o email"
+							  Validation="@(new EmailAddressAttribute
+							  {
+								  ErrorMessage = "Email inválido"
+							  })">
+				</MudTextField>
+				<MudTextField T="string" Label="Senha"
+							  InputType="InputType.Password"
+							  Required="true"
+							  RequiredError="Senha inválida">
+				</MudTextField>
+				<MudStack Row="true" Justify="Justify.SpaceBetween" Class="mt-4">
+					<MudButton Variant="Variant.Filled" Color="Color.Primary">
+						COMEÇAR
+					</MudButton>
+					<MudButton Href="/login" Variant="Variant.Filled" Color="Color.Success">
+						JÁ TENHO UMA CONTA
+					</MudButton>
+				</MudStack>
+			</MudForm>
+		</MudPaper>
+	</MudItem>
+</MudGrid>
+
+@code {
+	MudForm? _mudForm;
+}
