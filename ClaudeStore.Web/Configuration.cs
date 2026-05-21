@@ -4,6 +4,8 @@ namespace ClaudeStore.Web;
 
 public static class Configuration
 {
+    public const string HttpClientName = "ClaudeStore";
+    public static string BackendUrl = "http://localhost:5000/";
     public static MudTheme Theme = new()
     {
         PaletteLight = new PaletteLight()
