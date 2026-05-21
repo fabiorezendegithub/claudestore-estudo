@@ -1,3 +1,23 @@
+:root {
+    --mud-typography-default-family: 'Poppins', sans-serif;
+    --mud-typography-h1-family: 'Poppins', sans-serif;
+    --mud-typography-h2-family: 'Poppins', sans-serif;
+    --mud-typography-h3-family: 'Poppins', sans-serif;
+    --mud-typography-h4-family: 'Poppins', sans-serif;
+    --mud-typography-h5-family: 'Poppins', sans-serif;
+    --mud-typography-h6-family: 'Poppins', sans-serif;
+    --mud-typography-body1-family: 'Poppins', sans-serif;
+    --mud-typography-body2-family: 'Poppins', sans-serif;
+    --mud-typography-button-family: 'Poppins', sans-serif;
+}
+
+/* Garantir que todos os elementos MudBlazor usem Poppins */
+html, body, .mud-typography, .mud-typography-root, .mud-typography-body1, .mud-typography-body2, .mud-button, .mud-typography * {
+    font-family: 'Poppins', sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
 #blazor-error-ui {
     color-scheme: light only;
     background: lightyellow;
