@@ -35,17 +35,17 @@ public static class Configuration
             Secondary = "#38BDF8",             // Azul Celeste mais luminoso para modo escuro
             Tertiary = "#60A5FA",              // Azul Royal mais luminoso
 
-            Background = "#0F172A",            // Fundo Slate-900 super elegante
-            Surface = "#1E293B",               // Superfícies em Slate-800
+            Background = "#0B1120",            // Midnight Navy — fundo profundo azul-escuro
+            Surface = "#152032",               // Dark Blue Slate — superfície elevada para cards
 
-            AppbarBackground = "#0F172A",
+            AppbarBackground = "#1A0D35",      // Roxo escuro profundo — topo do gradiente do logo
             AppbarText = "#F8FAFC",
 
             TextPrimary = "#F8FAFC",           // Texto principal quase branco
             TextSecondary = "#94A3B8",         // Texto secundário
             TextDisabled = "#475569",
 
-            DrawerBackground = "#0F172A",
+            DrawerBackground = "#0F172A",      // Drawer levemente mais escuro que a surface
             DrawerText = "#F8FAFC",
             DrawerIcon = "#94A3B8",
 

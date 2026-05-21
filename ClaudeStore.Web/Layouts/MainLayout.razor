@@ -1,20 +1,20 @@
-﻿@inherits LayoutComponentBase
-<MudThemeProvider @bind-IsDarkMode="_isDarkMode" Theme="Configuration.Theme" />
+﻿@inherits BaseLayout
+<MudThemeProvider
+	@ref = "_mudThemeProvider"
+	@bind-IsDarkMode="_isDarkMode" 
+	Theme="Configuration.Theme" />
 <MudSnackbarProvider />
 
 <MudLayout>
 	<MudAppBar>
 		ClaudeStore
 		<MudSpacer />
-		<MudSwitch @bind-Value="_isDarkMode" />
+		<DarkModeToggle @bind-IsDarkMode="_isDarkMode" />
 	</MudAppBar>
 	<MudMainContent>
-		<MudContainer>
+		<MudContainer Class="mt-6">
 			@Body
 		</MudContainer>
 	</MudMainContent>
 </MudLayout>
 
-@code {
-	private bool _isDarkMode = true;
-}

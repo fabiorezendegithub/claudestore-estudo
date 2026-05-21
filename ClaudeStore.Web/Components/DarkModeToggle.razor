@@ -1,0 +1,16 @@
+<MudSwitch Value="IsDarkMode"
+           ValueChanged="OnValueChanged"
+           T="bool"
+           ThumbIcon="@(IsDarkMode ? Icons.Material.Filled.DarkMode : Icons.Material.Filled.LightMode)"
+           Color="Color.Primary" />
+
+@code {
+    [Parameter] public bool IsDarkMode { get; set; }
+    [Parameter] public EventCallback<bool> IsDarkModeChanged { get; set; }
+
+    private async Task OnValueChanged(bool newValue)
+    {
+        IsDarkMode = newValue;
+        await IsDarkModeChanged.InvokeAsync(newValue);
+    }
+}
