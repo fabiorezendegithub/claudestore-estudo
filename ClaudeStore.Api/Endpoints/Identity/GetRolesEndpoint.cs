@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using ClaudeStore.Api.Common.Api;
+using ClaudeStore.Core.Models.Accounts;
 
 namespace ClaudeStore.Api.Endpoints.Identity;
 
@@ -19,13 +20,13 @@ public class GetRolesEndpoint : IEndpoint
         var identity = (ClaimsIdentity)user.Identity;
         var roles = identity
             .FindAll(identity.RoleClaimType)
-            .Select(c => new
+            .Select(c => new RoleClaim
             {
-                c.Issuer,
-                c.OriginalIssuer,
-                c.Type,
-                c.Value,
-                c.ValueType
+                Issuer = c.Issuer,
+                OriginalIssuer = c.OriginalIssuer,
+                Type = c.Type,
+                Value = c.Value,
+                ValueType = c.ValueType
             }).ToList();
 
         return Task.FromResult<IResult>(TypedResults.Json(roles));
