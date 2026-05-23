@@ -1,4 +1,6 @@
+using ClaudeStore.Core.Handlers;
 using ClaudeStore.Web;
+using ClaudeStore.Web.Handlers;
 using ClaudeStore.Web.Security;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
@@ -21,10 +23,11 @@ builder.Services.AddScoped(x =>
     (ICookieAuthenticationStateProvider)x.GetRequiredService<AuthenticationStateProvider>());
 
 builder.Services.AddMudServices();
-builder.Services.AddHttpClient(Configuration.HttpClientName,
-    opt =>
-    {
-        opt.BaseAddress = new Uri(Configuration.BackendUrl);
-    }).AddHttpMessageHandler<CookieHandler>();
+
+builder.Services
+    .AddHttpClient(Configuration.HttpClientName, opt => { opt.BaseAddress = new Uri(Configuration.BackendUrl); })
+    .AddHttpMessageHandler<CookieHandler>();
+
+builder.Services.AddTransient<IAccountHandler, AccountHandler>();
 
 await builder.Build().RunAsync();
