@@ -1,0 +1,28 @@
+@page "/sair"
+@layout HeadLessLayout
+@inherits LogoutPage
+
+<PageTitle>ClaudStore - Sair</PageTitle>
+
+<MudPaper Class="pa-8 mt-4">
+    <div class="d-flex justify-center pb-8 pt-8">
+        <img src="images/finance-fundo-transparente.png" alt="ClaudStore - Seu Controle Financeiro" width="200"/>
+    </div>
+    @if (IsLoggedOut)
+    {
+        <MudAlert Severity="Severity.Info">
+            <div>
+                Sessão encerrada com sucesso.
+                <MudButton Variant="Variant.Text" Href="/login">
+                    IR PARA TELA DE LOGIN
+                </MudButton>
+            </div>
+        </MudAlert>
+    }
+    else
+    {
+        <div class="d-flex justify-center">
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        </div>
+    }
+</MudPaper>
