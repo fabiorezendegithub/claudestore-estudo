@@ -30,6 +30,7 @@ public partial class RegisterPage : ComponentBase
     
     public bool IsBusy { get; set; } = false;
     public RegisterRequest InputModel { get; set; } = new();
+    public List<string> ValidationErrors { get; set; } = [];
     
     #endregion Properties
     
@@ -51,6 +52,7 @@ public partial class RegisterPage : ComponentBase
     public async Task OnValidSubmitAsync()
     {
         IsBusy = true;
+        ValidationErrors.Clear();
 
         try
         {
@@ -62,7 +64,12 @@ public partial class RegisterPage : ComponentBase
                 NavigationManager.NavigateTo("/login");
             }
             else
-                Snackbar.Add(result.Message ?? string.Empty, Severity.Error);
+            {
+                if (result.Errors is { Count: > 0 })
+                    ValidationErrors = result.Errors;
+                else
+                    Snackbar.Add(result.Message ?? string.Empty, Severity.Error);
+            }
         }
         catch (Exception ex)
         {

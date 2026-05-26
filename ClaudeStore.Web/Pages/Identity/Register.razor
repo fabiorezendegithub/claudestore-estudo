@@ -14,6 +14,18 @@
                     width="200"/>
             </div>
 
+            @if (ValidationErrors.Count > 0)
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-4">
+                    <MudList T="string" Dense="true">
+                        @foreach (var error in ValidationErrors)
+                        {
+                            <MudListItem Icon="@Icons.Material.Filled.Circle" IconSize="Size.Small">@error</MudListItem>
+                        }
+                    </MudList>
+                </MudAlert>
+            }
+
             <EditForm Model="@InputModel" OnValidSubmit="OnValidSubmitAsync">
                 <DataAnnotationsValidator/>
 

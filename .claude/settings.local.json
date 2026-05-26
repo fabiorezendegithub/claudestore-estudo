@@ -6,7 +6,8 @@
       "Bash(New-Item *)",
       "PowerShell(dotnet build *)",
       "Bash(dotnet run *)",
-      "PowerShell(Get-NetTCPConnection *)"
+      "PowerShell(Get-NetTCPConnection *)",
+      "Bash(xargs ls)"
     ]
   }
 }
