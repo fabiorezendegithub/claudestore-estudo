@@ -1,9 +1,11 @@
 ﻿@inherits BaseLayout
+
 <MudThemeProvider
 	@ref = "_mudThemeProvider"
 	@bind-IsDarkMode="_isDarkMode" 
 	Theme="Configuration.Theme" />
 <MudSnackbarProvider />
+<MudDialogProvider />
 
 
 <AuthorizeView>

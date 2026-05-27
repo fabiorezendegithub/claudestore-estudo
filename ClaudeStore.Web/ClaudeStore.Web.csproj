@@ -24,4 +24,8 @@
     <ProjectReference Include="..\ClaudeStore.Core\ClaudeStore.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Pages\Transactions\" />
+  </ItemGroup>
+
 </Project>
