@@ -11,5 +11,5 @@ public class UpdateCategoryRequest : Request
 
     [Required(ErrorMessage = "Descrição Inválida")]
     [MaxLength(255, ErrorMessage = "A descrição deve conter no máximo 255 caracteres")]
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
 }

@@ -18,6 +18,25 @@ html, body, .mud-typography, .mud-typography-root, .mud-typography-body1, .mud-t
     -moz-osx-font-smoothing: grayscale;
 }
 
+html,
+body,
+#app {
+    min-height: 100%;
+    background-color: var(--mud-palette-background, #F8FAFC);
+}
+
+body {
+    margin: 0;
+    overflow-y: auto;
+}
+
+#app,
+.app-layout,
+.app-main-content {
+    min-height: 100vh;
+    background-color: var(--mud-palette-background, #F8FAFC);
+}
+
 #blazor-error-ui {
     color-scheme: light only;
     background: lightyellow;

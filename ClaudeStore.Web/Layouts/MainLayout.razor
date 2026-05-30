@@ -10,7 +10,7 @@
 
 <AuthorizeView>
 	<Authorized>
-		<MudLayout>
+		<MudLayout Class="app-layout">
 			<MudAppBar>
 				<MudIconButton 
 					Icon="@Icons.Material.Filled.Menu"
@@ -26,8 +26,8 @@
 			<MudDrawer @bind-Open ="@_isDrawerOpened">
 				<NavMenu />
 			</MudDrawer>
-			<MudMainContent>
-				<MudContainer Class="mt-6">
+			<MudMainContent Class="app-main-content">
+				<MudContainer Class="mt-6 mb-6">
 					@Body
 				</MudContainer>
 			</MudMainContent>
@@ -46,4 +46,3 @@
 		=> _isDrawerOpened = !_isDrawerOpened;
 
 }
-

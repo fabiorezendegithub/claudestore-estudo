@@ -7,7 +7,9 @@
       "PowerShell(dotnet build *)",
       "Bash(dotnet run *)",
       "PowerShell(Get-NetTCPConnection *)",
-      "Bash(xargs ls)"
+      "Bash(xargs ls)",
+      "Bash(dotnet-script)",
+      "Read(//home/fabio/.nuget/packages/mudblazor/9.4.0/**)"
     ]
   }
 }
