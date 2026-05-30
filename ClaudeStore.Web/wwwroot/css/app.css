@@ -21,8 +21,8 @@ html, body, .mud-typography, .mud-typography-root, .mud-typography-body1, .mud-t
 html,
 body,
 #app {
-    min-height: 100%;
-    background-color: var(--mud-palette-background, #F8FAFC);
+    min-height: 100vh;
+    background-color: var(--mud-palette-background);
 }
 
 body {
@@ -34,7 +34,7 @@ body {
 .app-layout,
 .app-main-content {
     min-height: 100vh;
-    background-color: var(--mud-palette-background, #F8FAFC);
+    background-color: var(--mud-palette-background);
 }
 
 #blazor-error-ui {

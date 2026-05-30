@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <Folder Include="Pages\Transactions\" />
+    <Folder Include="Pages\Transactions\" />
   </ItemGroup>
 
 </Project>

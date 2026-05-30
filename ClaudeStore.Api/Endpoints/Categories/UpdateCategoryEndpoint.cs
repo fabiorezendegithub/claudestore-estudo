@@ -11,7 +11,7 @@ public class UpdateCategoryEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app)
     {
-        app.MapPost("/{id}", HandleAsync)
+        app.MapPut("/{id}", HandleAsync)
             .WithName("Categories: Update")
             .WithSummary("Atualiza uma categoria existente")
             .WithDescription("Atualiza uma categoria existente")

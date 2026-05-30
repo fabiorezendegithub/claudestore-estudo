@@ -1,0 +1,64 @@
+@page "/transacoes/editar/{id}"
+@inherits EditTransactionPage
+
+<MudText Typo="Typo.h3">Editar Transação</MudText>
+@if (IsBusy)
+{
+    <MudPaper Class="pa-8 mt-4">
+        <MudSkeleton Height="55px"/>
+        <MudSkeleton Height="55px"/>
+        <MudSkeleton Height="55px"/>
+        <MudSkeleton Height="55px"/>
+        <MudSkeleton Height="55px"/>
+        <MudSkeleton Height="55px"/>
+    </MudPaper>
+}
+else
+{
+    <MudPaper Class="pa-8 mt-4">
+        <EditForm Model="@InputModel" OnValidSubmit="OnValidSubmitAsync">
+            <DataAnnotationsValidator/>
+
+            <MudTextField Label="Título"
+                          HelperText="Campo obrigatório"
+                          @bind-Value="InputModel.Title"
+                          For="@(() => InputModel.Title)"/>
+
+            <MudNumericField Label="Valor"
+                             HelperText="Campo obrigatório"
+                             @bind-Value="InputModel.Amount"
+                             For="@(() => InputModel.Amount)"
+                             Format="F2"/>
+
+            <MudSelect Label="Tipo"
+                       HelperText="Campo obrigatório"
+                       @bind-Value="InputModel.Type"
+                       For="@(() => InputModel.Type)">
+                <MudSelectItem Value="ETransactionType.Deposit">Depósito</MudSelectItem>
+                <MudSelectItem Value="ETransactionType.Withdraw">Retirada</MudSelectItem>
+            </MudSelect>
+
+            <MudDatePicker Label="Data de pagamento/recebimento"
+                           @bind-Date="InputModel.PaidOrReceivedAt"
+                           Editable="true"/>
+
+            <MudSelect Label="Categoria"
+                       HelperText="Campo obrigatório"
+                       @bind-Value="InputModel.CategoryId"
+                       For="@(() => InputModel.CategoryId)">
+                @foreach (var category in Categories)
+                {
+                    <MudSelectItem Value="@category.Id">@category.Title</MudSelectItem>
+                }
+            </MudSelect>
+
+            <MudButton Class="mt-4"
+                       ButtonType="ButtonType.Submit"
+                       Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Disabled="IsBusy">
+                Salvar
+            </MudButton>
+        </EditForm>
+    </MudPaper>
+}
