@@ -18,26 +18,27 @@
                          @bind-Value="InputModel.Amount"
                          For="@(() => InputModel.Amount)"
                          Format="C"/>
-
-        <MudSelect Label="Tipo"
-                   HelperText="Campo obrigatório"
-                   @bind-Value="InputModel.Type"
-                   For="@(() => InputModel.Type)">
-            <MudSelectItem Value="ETransactionType.Deposit">Depósito</MudSelectItem>
-            <MudSelectItem Value="ETransactionType.Withdraw">Retirada</MudSelectItem>
-        </MudSelect>
-
-        <MudDatePicker Label="Data de pagamento/recebimento"
+        
+        <MudDatePicker Label="Quando?"
                        @bind-Date="InputModel.PaidOrReceivedAt"
+                       HelperText="Seleciona a data que o valor será pago ou recebido"
                        Editable="true"/>
 
+        <MudSelect Label="Tipo de movimentação"
+                   @bind-Value="InputModel.Type"
+                   For="@(() => InputModel.Type)">
+            <MudSelectItem Value="ETransactionType.Deposit">Entrada</MudSelectItem>
+            <MudSelectItem Value="ETransactionType.Withdraw">Saída</MudSelectItem>
+        </MudSelect>
+
         <MudSelect Label="Categoria"
-                   HelperText="Campo obrigatório"
                    @bind-Value="InputModel.CategoryId"
                    For="@(() => InputModel.CategoryId)">
             @foreach (var category in Categories)
             {
-                <MudSelectItem Value="@category.Id">@category.Title</MudSelectItem>
+                <MudSelectItem Value="@category.Id">
+                    @category.Title
+                </MudSelectItem>
             }
         </MudSelect>
 

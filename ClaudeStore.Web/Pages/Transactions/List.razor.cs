@@ -1,3 +1,4 @@
+using ClaudeStore.Core.Common.Extensions;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
 using ClaudeStore.Core.Requests.Transactions;
@@ -13,6 +14,16 @@ public partial class ListTransactionsPage : ComponentBase
     public bool IsBusy { get; set; } = false;
     public List<Transaction> Transactions { get; set; } = [];
     public string SearchTerm { get; set; } = string.Empty;
+    public int CurrentYear { get; set; } = DateTime.Now.Year;
+    public int CurrentMonth { get; set; } = DateTime.Now.Month;
+
+    public int[] Years { get; set; } =
+    {
+        DateTime.Now.Year,
+        DateTime.Now.AddYears(-1).Year,
+        DateTime.Now.AddYears(-2).Year,
+        DateTime.Now.AddYears(-3).Year
+    };
 
     #endregion
 
@@ -32,11 +43,58 @@ public partial class ListTransactionsPage : ComponentBase
     #region Overrides
 
     protected override async Task OnInitializedAsync()
+        => await GetTransactionsAsync();
+
+    #endregion
+
+    #region Public Methods
+
+    public async Task OnSearchAsync()
+    {
+        await GetTransactionsAsync();
+        StateHasChanged();
+    }
+
+    public async void OnDeleteButtonClickedAsync(long id, string title)
+    {
+        var result = await DialogService.ShowMessageBoxAsync(
+            "ATENÇÃO",
+            $"Ao prosseguir o lançamento {title} será excluído. Esta ação é irreversível! Deseja continuar?",
+            yesText: "EXCLUIR",
+            cancelText: "Cancelar");
+
+        if (result is true)
+            await OnDeleteAsync(id, title);
+
+        StateHasChanged();
+    }
+
+    public Func<Transaction, bool> Filter => transaction =>
+    {
+        if (string.IsNullOrEmpty(SearchTerm))
+            return true;
+
+        return transaction.Id.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)
+               || transaction.Title.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase);
+    };
+
+    #endregion
+
+    #region Private Methods
+
+    private async Task GetTransactionsAsync()
     {
         IsBusy = true;
+
         try
         {
-            var request = new GetTransactionByPeriodRequest();
+            var request = new GetTransactionByPeriodRequest()
+            {
+                StartDate = DateTime.Now.GetFirstDay(CurrentYear, CurrentMonth),
+                EndDate = DateTime.Now.GetLastDay(CurrentYear, CurrentMonth),
+                PageNumber = 1,
+                PageSize = 1000
+            };
             var result = await Handler.GetByPeriodAsync(request);
             if (result.IsSuccess)
                 Transactions = result.Data ?? [];
@@ -51,52 +109,32 @@ public partial class ListTransactionsPage : ComponentBase
         }
     }
 
-    #endregion
-
-    #region Methods
-
-    public async void OnDeleteButtonClickedAsync(long id, string title)
+    private async Task OnDeleteAsync(long id, string title)
     {
-        var result = await DialogService.ShowMessageBoxAsync(
-            "ATENÇÃO",
-            $"Ao prosseguir a transação {title} será excluída. Esta é uma ação irreversível! Deseja continuar?",
-            yesText: "EXCLUIR",
-            cancelText: "Cancelar");
+        IsBusy = true;
 
-        if (result is true)
-            await OnDeleteAsync(id, title);
-
-        StateHasChanged();
-    }
-
-    public async Task OnDeleteAsync(long id, string title)
-    {
         try
         {
-            var request = new DeleteTransactionRequest { Id = id };
-            await Handler.DeleteAsync(request);
-            Transactions.RemoveAll(x => x.Id == id);
-            Snackbar.Add($"Transação {title} excluída", Severity.Success);
+            var result = await Handler.DeleteAsync(new DeleteTransactionRequest { Id = id });
+            if (result.IsSuccess)
+            {
+                Snackbar.Add($"Lançamento {title} removido!", Severity.Success);
+                Transactions.RemoveAll(x => x.Id == id);
+            }
+            else
+            {
+                Snackbar.Add(result.Message ?? string.Empty, Severity.Error);
+            }
         }
         catch (Exception ex)
         {
             Snackbar.Add(ex.Message, Severity.Error);
         }
+        finally
+        {
+            IsBusy = false;
+        }
     }
-
-    public Func<Transaction, bool> Filter => transaction =>
-    {
-        if (string.IsNullOrWhiteSpace(SearchTerm))
-            return true;
-
-        if (transaction.Id.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        if (transaction.Title.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        return false;
-    };
 
     #endregion
 }

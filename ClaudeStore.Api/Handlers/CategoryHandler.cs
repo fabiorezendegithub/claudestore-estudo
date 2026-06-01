@@ -45,7 +45,7 @@ public class CategoryHandler(AppDbContext context) : ICategoryHandler
                 return new Response<Category?>(null, 404, "Categoria não encontrada");
 
             category.Title = request.Title;
-            category.Description = request.Description;
+            category.Description = request.Description ?? string.Empty;
             category.UpdateAtUtc = DateTime.UtcNow;
 
             context.Categories.Update(category);

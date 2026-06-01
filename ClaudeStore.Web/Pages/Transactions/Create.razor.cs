@@ -20,7 +20,7 @@ public partial class CreateTransactionPage : ComponentBase
     #region Services
 
     [Inject]
-    public ITransactionHandler Handler { get; set; } = null!;
+    public ITransactionHandler TransactionHandler { get; set; } = null!;
 
     [Inject]
     public ICategoryHandler CategoryHandler { get; set; } = null!;
@@ -37,15 +37,25 @@ public partial class CreateTransactionPage : ComponentBase
 
     protected override async Task OnInitializedAsync()
     {
+        IsBusy = true;
+
         try
         {
             var result = await CategoryHandler.GetAllAsync(new GetAllCategoriesRequest());
             if (result.IsSuccess)
+            {
                 Categories = result.Data ?? [];
+                InputModel.CategoryId = Categories.FirstOrDefault()?.Id ?? 0;
+
+            }
         }
         catch (Exception ex)
         {
             Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -59,11 +69,11 @@ public partial class CreateTransactionPage : ComponentBase
 
         try
         {
-            var result = await Handler.CreateAsync(InputModel);
+            var result = await TransactionHandler.CreateAsync(InputModel);
             if (result.IsSuccess)
             {
                 Snackbar.Add(result.Message ?? string.Empty, Severity.Success);
-                NavigationManager.NavigateTo("/transacoes");
+                NavigationManager.NavigateTo("/lancamentos/historico");
             }
             else
                 Snackbar.Add(result.Message ?? string.Empty, Severity.Error);

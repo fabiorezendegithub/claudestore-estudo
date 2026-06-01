@@ -18,6 +18,16 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
+    },
+    "Rider-Local": {
+      "commandName": "Executable",
+      "executablePath": "/home/fabio/.dotnet/dotnet",
+      "commandLineArgs": "bin/Debug/net10.0/ClaudeStore.Api.dll --urls=http://localhost:5500",
+      "workingDirectory": ".",
+      "launchBrowser": false,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
     }
   }
 }

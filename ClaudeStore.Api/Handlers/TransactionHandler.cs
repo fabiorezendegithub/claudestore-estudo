@@ -1,5 +1,6 @@
 using ClaudeStore.Api.Data;
 using ClaudeStore.Core.Common.Extensions;
+using ClaudeStore.Core.Enums;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
 using ClaudeStore.Core.Requests.Transactions;
@@ -14,6 +15,9 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
     {
         try
         {
+            if (request is { Type: ETransactionType.Withdraw, Amount: >= 0 })
+                request.Amount *= -1;
+            
             var transaction = new Transaction
             {
                 UserId = request.UserId,
@@ -37,6 +41,9 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
 
     public async Task<Response<Transaction?>> UpdateAsync(UpdateTransactionRequest request)
     {
+        if (request is { Type: ETransactionType.Withdraw, Amount: >= 0 })
+            request.Amount *= -1;
+        
         try
         {
             var transaction = await context
