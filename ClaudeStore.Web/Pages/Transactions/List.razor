@@ -62,7 +62,7 @@
             <CellTemplate>
                 @if (context.Item.Type == ETransactionType.Deposit)
                 {
-                    <MudChip Color="Color.Success" Size="Size.Small" Variant="Variant.Filled">
+                    <MudChip Color="Color.Primary" Size="Size.Small" Variant="Variant.Filled">
                         entrada
                     </MudChip>
                 }
@@ -92,7 +92,7 @@
                     <MudIconButton
                         Icon="@Icons.Material.Filled.Delete"
                         Color="Color.Error"
-                        aria-label="Exluir"
+                        aria-label="Excluir"
                         OnClick="() => OnDeleteButtonClickedAsync(context.Item.Id, context.Item.Title)">
                     </MudIconButton>
                 </MudStack>

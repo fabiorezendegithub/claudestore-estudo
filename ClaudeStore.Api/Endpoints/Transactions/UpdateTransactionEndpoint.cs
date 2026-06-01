@@ -11,7 +11,7 @@ public class UpdateTransactionEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app)
     {
-        app.MapPost("/{id}", HandleAsync)
+        app.MapPut("/{id}", HandleAsync)
             .WithName("Transactions: Update")
             .WithSummary("Atualiza uma transação existente")
             .WithDescription("Atualiza uma transação existente")
