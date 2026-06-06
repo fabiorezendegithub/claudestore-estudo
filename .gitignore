@@ -9,6 +9,9 @@ obj/
 ## Logs
 *.log
 
+## Local Docker environment
+.env
+
 ## NuGet
 *.nupkg
 *.snupkg

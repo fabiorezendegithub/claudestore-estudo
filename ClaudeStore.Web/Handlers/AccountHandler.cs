@@ -52,7 +52,7 @@ public class AccountHandler(IHttpClientFactory httpClientFactory) : IAccountHand
     public async Task LogoutAsync()
     {
         var emptyContent = new StringContent("{}", Encoding.UTF8, "application/json");
-        await _client.PostAsJsonAsync("v1/identity/logout", emptyContent);
+        await _client.PostAsync("v1/identity/logout", emptyContent);
     }
 
 
