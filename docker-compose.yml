@@ -1,15 +1,30 @@
 services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - claudestore-net
+
   api:
     build:
       context: .
       dockerfile: ClaudeStore.Api/Dockerfile
     container_name: claudestore-api
+    depends_on:
+      - sqlserver
     environment:
-      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:5500
       BackendUrl: http://localhost:5500
       FrontendUrl: http://localhost:5000
-      ConnectionStrings__DefaultConnection: ${CLAUDESTORE_DB_CONNECTION:-Server=sqlserver,1433;Database=fabio-dev;User ID=sa;Password=change-this-password;Trusted_Connection=False;TrustServerCertificate=True;}
+      ConnectionStrings__DefaultConnection: ${CLAUDESTORE_DB_CONNECTION:-Server=sqlserver,1433;Database=fabio-dev;User ID=sa;Password=Change#This1;Trusted_Connection=False;TrustServerCertificate=True;}
     ports:
       - "5500:5500"
     extra_hosts:
@@ -28,6 +43,9 @@ services:
       - "5000:80"
     networks:
       - claudestore-net
+
+volumes:
+  sqlserver-data:
 
 networks:
   claudestore-net:

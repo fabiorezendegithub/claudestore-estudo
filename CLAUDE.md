@@ -28,3 +28,56 @@ Ambos os projetos utilizam nullable reference types e implicit usings. Ainda nã
 - Enums devem ser criados dentro da pasta `Enums`
 - Um enum deve sempre começar com `E` (ex.: `ETransactionType`)
 - Valores do enum são referenciados com o nome correto (ex.: `ETransactionType.Withdraw`)
+
+## Docker
+
+```bash
+docker network create claudestore-net   # Criar rede (só uma vez)
+docker compose up --build               # Build + rodar
+docker compose down                     # Parar (dados persistidos)
+docker compose up                       # Voltar (sem rebuild)
+docker compose down -v                  # Parar e apagar dados
+```
+
+**Serviços e portas:**
+
+| Serviço | Container | Porta |
+|---------|-----------|-------|
+| SQL Server | `sqlserver` | `localhost:1433` |
+| API | `claudestore-api` | `localhost:5500` |
+| Web (Blazor WASM) | `claudestore-web` | `localhost:5000` |
+
+**Variáveis de ambiente (`.env`):**
+
+Copie `.env.example` para `.env` e ajuste os valores:
+
+```bash
+cp .env.example .env
+```
+
+- `CLAUDESTORE_DB_CONNECTION` — connection string do SQL Server
+- `MSSQL_SA_PASSWORD` — senha do SA do SQL Server
+
+> **Nota:** A senha deve atender à política de complexidade do SQL Server (mínimo 8 caracteres, maiúscula, minúscula, número e símbolo).
+
+O banco de dados é criado automaticamente via migrations ao iniciar a API. O Swagger está disponível em `http://localhost:5500/swagger`.
+
+## Desenvolvimento Local
+
+```bash
+# 1. Só o SQL Server (Docker)
+docker run -d \
+  --name sqlserver \
+  -e ACCEPT_EULA=Y \
+  -e MSSQL_SA_PASSWORD=Change#This1 \
+  -p 1433:1433 \
+  mcr.microsoft.com/mssql/server:2022-latest
+
+# 2. API (terminal 1)
+dotnet run --project ClaudeStore.Api
+
+# 3. Web (terminal 2)
+dotnet run --project ClaudeStore.Web
+```
+
+Para parar o SQL Server: `docker stop sqlserver && docker rm sqlserver`
