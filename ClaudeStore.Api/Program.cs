@@ -15,10 +15,23 @@ builder.AddServices();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+for (var attempt = 1; ; attempt++)
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
+        break;
+    }
+    catch (Exception ex) when (attempt < 30)
+    {
+        app.Logger.LogWarning(
+            ex,
+            "Banco de dados indisponível. Tentando novamente em 2 segundos. Tentativa {Attempt}/30.",
+            attempt);
+        await Task.Delay(TimeSpan.FromSeconds(2));
+    }
 }
 
 if(app.Environment.IsDevelopment())

@@ -30,53 +30,42 @@ ClaudeStore/
 
 ## Como Rodar (Docker)
 
+O `docker-compose.yml` sobe a API e o frontend, usando um SQL Server que já esteja rodando no Docker/host e exposto em `localhost:1433`.
+
 ### 1. Configurar variáveis de ambiente
 
 ```bash
 cp .env.example .env
 ```
 
-Edite o arquivo `.env` com suas credenciais. A senha do SQL Server deve atender à política de complexidade (mínimo 8 caracteres, maiúscula, minúscula, número e símbolo).
+Edite o arquivo `.env` com as credenciais do seu SQL Server. Se o seu container SQL já expõe a porta `1433`, mantenha `Server=host.docker.internal,1433`.
 
-### 2. Criar a rede Docker (só uma vez)
-
-```bash
-docker network create claudestore-net
-```
-
-### 3. Subir os containers
+### 2. Subir os containers
 
 ```bash
 docker compose up --build
 ```
 
-### 4. Parar (sem perder dados)
+### 3. Parar (sem perder dados)
 
 ```bash
 docker compose down
 ```
 
-### 5. Voltar outro dia
+### 4. Voltar outro dia
 
 ```bash
 docker compose up
-```
-
-### 6. Parar e apagar todos os dados
-
-```bash
-docker compose down -v
 ```
 
 ## Serviços e Portas
 
 | Serviço | Container | URL |
 |---------|-----------|-----|
-| SQL Server | `sqlserver` | `localhost:1433` |
 | API | `claudestore-api` | `localhost:5500` |
 | Web (Blazor WASM) | `claudestore-web` | `localhost:5000` |
 
-O banco de dados é criado automaticamente via migrations ao iniciar a API. O Swagger está disponível em `http://localhost:5500/swagger`.
+O Docker Compose cria a rede da aplicação automaticamente. O banco de dados externo é criado/atualizado automaticamente via migrations ao iniciar a API. O Swagger está disponível em `http://localhost:5500/swagger`.
 
 ## Como Rodar (desenvolvimento local)
 
@@ -103,7 +92,6 @@ Para parar o SQL Server: `docker stop sqlserver && docker rm sqlserver`
 | Variável | Descrição |
 |----------|-----------|
 | `CLAUDESTORE_DB_CONNECTION` | Connection string do SQL Server |
-| `MSSQL_SA_PASSWORD` | Senha do SA do SQL Server |
 
 > **Nota:** O arquivo `.env` contém sensíveis e já está incluído no `.gitignore`. Nunca commite credenciais.
 
