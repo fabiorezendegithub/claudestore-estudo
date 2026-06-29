@@ -19,8 +19,7 @@ ClaudeStore/
 │   └── Enums/              # Enums de domínio (ETransactionType)
 ├── ClaudeStore.Api/        # Web API (ASP.NET Core)
 ├── ClaudeStore.Web/        # Frontend (Blazor WASM)
-├── docker-compose.yml
-└── .env.example
+└── docker-compose.yml
 ```
 
 ## Pré-requisitos
@@ -30,42 +29,63 @@ ClaudeStore/
 
 ## Como Rodar (Docker)
 
-O `docker-compose.yml` sobe a API e o frontend, usando um SQL Server que já esteja rodando no Docker/host e exposto em `localhost:1433`.
+O `docker-compose.yml` sobe toda a aplicação:
 
-### 1. Configurar variáveis de ambiente
+- SQL Server 2022
+- API ASP.NET Core
+- Web Blazor WebAssembly
 
-```bash
-cp .env.example .env
-```
+O banco usa um volume Docker para persistir os dados entre execuções.
 
-Edite o arquivo `.env` com as credenciais do seu SQL Server. Se o seu container SQL já expõe a porta `1433`, mantenha `Server=host.docker.internal,1433`.
-
-### 2. Subir os containers
+### 1. Subir os containers
 
 ```bash
 docker compose up --build
 ```
 
-### 3. Parar (sem perder dados)
+### 2. Parar sem perder dados
 
 ```bash
 docker compose down
 ```
 
-### 4. Voltar outro dia
+### 3. Voltar outro dia
 
 ```bash
 docker compose up
+```
+
+### 4. Parar e apagar os dados do banco
+
+```bash
+docker compose down -v
 ```
 
 ## Serviços e Portas
 
 | Serviço | Container | URL |
 |---------|-----------|-----|
+| SQL Server | `sqlserver` | `localhost:1433` |
 | API | `claudestore-api` | `localhost:5500` |
 | Web (Blazor WASM) | `claudestore-web` | `localhost:5000` |
 
-O Docker Compose cria a rede da aplicação automaticamente. O banco de dados externo é criado/atualizado automaticamente via migrations ao iniciar a API. O Swagger está disponível em `http://localhost:5500/swagger`.
+O Docker Compose cria a rede da aplicação automaticamente. A API se conecta ao banco usando o hostname interno `sqlserver`. O banco de dados é criado/atualizado automaticamente via migrations ao iniciar a API.
+
+Swagger: `http://localhost:5500/swagger`
+
+## Banco de Dados no Docker
+
+Credenciais configuradas no `docker-compose.yml`:
+
+| Campo | Valor |
+|-------|-------|
+| Server interno | `sqlserver,1433` |
+| Server no host | `localhost,1433` |
+| Database | `ClaudeStore` |
+| Usuário | `sa` |
+| Senha | `Change#This1` |
+
+> **Nota:** A senha atende à política de complexidade do SQL Server. Para trocar a senha, atualize `MSSQL_SA_PASSWORD` e `ConnectionStrings__DefaultConnection` no `docker-compose.yml`.
 
 ## Como Rodar (desenvolvimento local)
 
@@ -86,14 +106,6 @@ dotnet run --project ClaudeStore.Web
 ```
 
 Para parar o SQL Server: `docker stop sqlserver && docker rm sqlserver`
-
-## Variáveis de ambiente
-
-| Variável | Descrição |
-|----------|-----------|
-| `CLAUDESTORE_DB_CONNECTION` | Connection string do SQL Server |
-
-> **Nota:** O arquivo `.env` contém sensíveis e já está incluído no `.gitignore`. Nunca commite credenciais.
 
 ## Licença
 

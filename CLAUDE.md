@@ -32,12 +32,13 @@ Ambos os projetos utilizam nullable reference types e implicit usings. Ainda nã
 ## Docker
 
 ```bash
-docker network create claudestore-net   # Criar rede (só uma vez)
 docker compose up --build               # Build + rodar
 docker compose down                     # Parar (dados persistidos)
 docker compose up                       # Voltar (sem rebuild)
 docker compose down -v                  # Parar e apagar dados
 ```
+
+O `docker-compose.yml` sobe SQL Server, API e Web. A rede e o volume do banco são criados automaticamente pelo Docker Compose.
 
 **Serviços e portas:**
 
@@ -47,18 +48,17 @@ docker compose down -v                  # Parar e apagar dados
 | API | `claudestore-api` | `localhost:5500` |
 | Web (Blazor WASM) | `claudestore-web` | `localhost:5000` |
 
-**Variáveis de ambiente (`.env`):**
+**Banco de dados no Docker:**
 
-Copie `.env.example` para `.env` e ajuste os valores:
+| Campo | Valor |
+|-------|-------|
+| Server interno | `sqlserver,1433` |
+| Server no host | `localhost,1433` |
+| Database | `ClaudeStore` |
+| Usuário | `sa` |
+| Senha | `Change#This1` |
 
-```bash
-cp .env.example .env
-```
-
-- `CLAUDESTORE_DB_CONNECTION` — connection string do SQL Server
-- `MSSQL_SA_PASSWORD` — senha do SA do SQL Server
-
-> **Nota:** A senha deve atender à política de complexidade do SQL Server (mínimo 8 caracteres, maiúscula, minúscula, número e símbolo).
+> **Nota:** Para trocar a senha, atualize `MSSQL_SA_PASSWORD` e `ConnectionStrings__DefaultConnection` no `docker-compose.yml`.
 
 O banco de dados é criado automaticamente via migrations ao iniciar a API. O Swagger está disponível em `http://localhost:5500/swagger`.
 
