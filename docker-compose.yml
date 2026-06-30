@@ -27,7 +27,7 @@ services:
       ASPNETCORE_URLS: http://+:5500
       BackendUrl: http://localhost:5500
       FrontendUrl: http://localhost:5000
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=ClaudeStore;Username=postgres;Password=ChangeThis1
+      ConnectionStrings__DefaultConnection: ${ConnectionStrings__DefaultConnection:-Host=postgres;Port=5432;Database=ClaudeStore;Username=postgres;Password=ChangeThis1}
     ports:
       - "5500:5500"
     networks:

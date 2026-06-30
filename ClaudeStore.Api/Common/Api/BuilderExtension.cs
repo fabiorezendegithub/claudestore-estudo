@@ -43,6 +43,10 @@ public static class BuilderExtension
     public static void AddDataContexts(
         this WebApplicationBuilder builder)
     {
+        if (string.IsNullOrWhiteSpace(Configuration.ConnectionString))
+            throw new InvalidOperationException(
+                "Configure ConnectionStrings:DefaultConnection with a PostgreSQL/Supabase connection string.");
+
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(Configuration.ConnectionString));
     }
