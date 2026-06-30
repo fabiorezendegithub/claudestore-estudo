@@ -7,4 +7,7 @@ public static class DateTimeExtensions
 
     public static DateTime GetLastDay(this DateTime date, int? year = null, int? month = null)
         => new(year ?? date.Year, month ?? date.Month, DateTime.DaysInMonth(year ?? date.Year, month ?? date.Month));
+
+    public static DateTime GetEndOfDay(this DateTime date)
+        => date.Date.AddDays(1).AddTicks(-1);
 }

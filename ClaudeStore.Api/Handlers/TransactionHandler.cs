@@ -127,7 +127,7 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
                 .AsNoTracking()
                 .Where(x => x.UserId == request.UserId &&
                             x.CreatedAtUtc >= startDate &&
-                            x.CreatedAtUtc <= endDate)
+                            x.CreatedAtUtc <= endDate.GetEndOfDay())
                 .OrderBy(x => x.CreatedAtUtc);
 
             var totalCount = await query.CountAsync();
