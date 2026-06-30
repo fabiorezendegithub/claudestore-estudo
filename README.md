@@ -71,6 +71,8 @@ docker compose down -v
 
 O Docker Compose cria a rede da aplicação automaticamente. A API se conecta ao banco usando o hostname interno `postgres`. O banco de dados é criado/atualizado automaticamente via migrations ao iniciar a API.
 
+> **Importante:** Ao rodar com `docker compose`, a API usa a connection string definida no `docker-compose.yml` e salva os dados no PostgreSQL do próprio Compose (`claudestore-postgres`). Ela não usa o `dotnet user-secrets` da máquina local. Se o `user-secrets` estiver apontando para Supabase, isso só vale para execuções locais com `dotnet run`.
+
 Swagger: `http://localhost:5500/swagger`
 
 ## Banco de Dados no Docker
@@ -88,6 +90,16 @@ Credenciais configuradas no `docker-compose.yml`:
 > **Nota:** Para trocar a senha, atualize `POSTGRES_PASSWORD` e `ConnectionStrings__DefaultConnection` no `docker-compose.yml`.
 
 ## Como Rodar (desenvolvimento local)
+
+Em desenvolvimento local com `dotnet run`, a API lê `ConnectionStrings:DefaultConnection` da configuração local do .NET, incluindo `dotnet user-secrets`. Use esse caminho quando quiser conectar a API diretamente ao Supabase ou a outro banco fora do Docker Compose.
+
+Exemplo para configurar Supabase no `user-secrets` da API:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=aws-1-us-east-2.pooler.supabase.com;Port=6543;Database=postgres;Username=postgres.SEUPROJECTREF;Password=SUA_SENHA;SSL Mode=Require;Trust Server Certificate=true;Multiplexing=false;Pooling=false" --project ClaudeStore.Api
+```
+
+Se estiver usando o pooler do Supabase na porta `6543`, mantenha `Multiplexing=false;Pooling=false` para evitar erros de timeout/estado de conexão com migrations do EF Core.
 
 ```bash
 # 1. Só o PostgreSQL (Docker)
