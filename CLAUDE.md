@@ -38,13 +38,13 @@ docker compose up                       # Voltar (sem rebuild)
 docker compose down -v                  # Parar e apagar dados
 ```
 
-O `docker-compose.yml` sobe SQL Server, API e Web. A rede e o volume do banco são criados automaticamente pelo Docker Compose.
+O `docker-compose.yml` sobe PostgreSQL, API e Web. A rede e o volume do banco são criados automaticamente pelo Docker Compose.
 
 **Serviços e portas:**
 
 | Serviço | Container | Porta |
 |---------|-----------|-------|
-| SQL Server | `sqlserver` | `localhost:1433` |
+| PostgreSQL | `claudestore-postgres` | `localhost:5432` |
 | API | `claudestore-api` | `localhost:5500` |
 | Web (Blazor WASM) | `claudestore-web` | `localhost:5000` |
 
@@ -52,26 +52,27 @@ O `docker-compose.yml` sobe SQL Server, API e Web. A rede e o volume do banco s�
 
 | Campo | Valor |
 |-------|-------|
-| Server interno | `sqlserver,1433` |
-| Server no host | `localhost,1433` |
+| Server interno | `postgres:5432` |
+| Server no host | `localhost:5432` |
 | Database | `ClaudeStore` |
-| Usuário | `sa` |
-| Senha | `Change#This1` |
+| Usuário | `postgres` |
+| Senha | `ChangeThis1` |
 
-> **Nota:** Para trocar a senha, atualize `MSSQL_SA_PASSWORD` e `ConnectionStrings__DefaultConnection` no `docker-compose.yml`.
+> **Nota:** Para trocar a senha, atualize `POSTGRES_PASSWORD` e `ConnectionStrings__DefaultConnection` no `docker-compose.yml`.
 
 O banco de dados é criado automaticamente via migrations ao iniciar a API. O Swagger está disponível em `http://localhost:5500/swagger`.
 
 ## Desenvolvimento Local
 
 ```bash
-# 1. Só o SQL Server (Docker)
+# 1. Só o PostgreSQL (Docker)
 docker run -d \
-  --name sqlserver \
-  -e ACCEPT_EULA=Y \
-  -e MSSQL_SA_PASSWORD=Change#This1 \
-  -p 1433:1433 \
-  mcr.microsoft.com/mssql/server:2022-latest
+  --name claudestore-postgres \
+  -e POSTGRES_DB=ClaudeStore \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=ChangeThis1 \
+  -p 5432:5432 \
+  postgres:16-alpine
 
 # 2. API (terminal 1)
 dotnet run --project ClaudeStore.Api
@@ -80,4 +81,4 @@ dotnet run --project ClaudeStore.Api
 dotnet run --project ClaudeStore.Web
 ```
 
-Para parar o SQL Server: `docker stop sqlserver && docker rm sqlserver`
+Para parar o PostgreSQL: `docker stop claudestore-postgres && docker rm claudestore-postgres`

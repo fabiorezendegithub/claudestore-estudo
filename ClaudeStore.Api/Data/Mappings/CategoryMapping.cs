@@ -14,26 +14,26 @@ public class CategoryMapping : IEntityTypeConfiguration<Category>
 
         builder.Property(x => x.Title)
             .IsRequired(true)
-            .HasColumnType("nvarchar")
+            .HasColumnType("varchar")
             .HasMaxLength(80);
 
         builder.Property(x => x.Description)
             .IsRequired(false)
-            .HasColumnType("nvarchar")
+            .HasColumnType("varchar")
             .HasMaxLength(255);
 
         builder.Property(x => x.UserId)
             .IsRequired(true)
-            .HasColumnType("nvarchar")
+            .HasColumnType("varchar")
             .HasMaxLength(160);
 
         builder.Property(x => x.CreatedAtUtc)
             .IsRequired(true)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         builder.Property(x => x.UpdateAtUtc)
             .IsRequired(true)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         builder.HasMany(x => x.Transactions)
             .WithOne(x => x.Category)

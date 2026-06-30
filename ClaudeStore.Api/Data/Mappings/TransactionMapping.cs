@@ -14,7 +14,7 @@ public class TransactionMapping : IEntityTypeConfiguration<Transaction>
 
         builder.Property(x => x.Title)
             .IsRequired(true)
-            .HasColumnType("nvarchar")
+            .HasColumnType("varchar")
             .HasMaxLength(80);
 
         builder.Property(x => x.Type)
@@ -23,24 +23,24 @@ public class TransactionMapping : IEntityTypeConfiguration<Transaction>
 
         builder.Property(x => x.Amount)
             .IsRequired(true)
-            .HasColumnType("money");
+            .HasColumnType("numeric(18,2)");
 
         builder.Property(x => x.CreatedAtUtc)
             .IsRequired(true)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         builder.Property(x => x.PaidOrReceivedAt)
             .IsRequired(false)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         builder.Property(x => x.UserId)
             .IsRequired(true)
-            .HasColumnType("nvarchar")
+            .HasColumnType("varchar")
             .HasMaxLength(160);
 
         builder.Property(x => x.UpdateAtUtc)
             .IsRequired(true)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         builder.Property(x => x.CategoryId)
             .IsRequired(true)

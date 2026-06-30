@@ -24,7 +24,7 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
                 Title = request.Title,
                 Amount = request.Amount,
                 Type = request.Type,
-                PaidOrReceivedAt = request.PaidOrReceivedAt,
+                PaidOrReceivedAt = AsUtc(request.PaidOrReceivedAt),
                 CategoryId = request.CategoryId
             };
 
@@ -57,7 +57,7 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
             transaction.Title = request.Title;
             transaction.Amount = request.Amount;
             transaction.Type = request.Type;
-            transaction.PaidOrReceivedAt = request.PaidOrReceivedAt;
+            transaction.PaidOrReceivedAt = AsUtc(request.PaidOrReceivedAt);
             transaction.CategoryId = request.CategoryId;
             transaction.UpdateAtUtc = DateTime.UtcNow;
 
@@ -119,8 +119,8 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
     {
         try
         {
-            var startDate = request.StartDate ?? DateTime.UtcNow.GetFirstDay();
-            var endDate = request.EndDate ?? DateTime.UtcNow.GetLastDay();
+            var startDate = AsUtc(request.StartDate) ?? DateTime.UtcNow.GetFirstDay();
+            var endDate = AsUtc(request.EndDate) ?? DateTime.UtcNow.GetLastDay();
 
             var query = context
                 .Transactions
@@ -143,5 +143,12 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
         {
             return new PagedResponse<List<Transaction>>(null, 500, $"Não foi possível obter as transações: {ex.Message}");
         }
+    }
+
+    private static DateTime? AsUtc(DateTime? date)
+    {
+        return date is null
+            ? null
+            : DateTime.SpecifyKind(date.Value, DateTimeKind.Utc);
     }
 }

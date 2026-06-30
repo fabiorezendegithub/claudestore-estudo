@@ -29,6 +29,14 @@ public static class BuilderExtension
         this WebApplicationBuilder builder)
     {
         builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+        builder.Services.ConfigureApplicationCookie(options =>
+        {
+            if (!builder.Environment.IsProduction())
+                return;
+
+            options.Cookie.SameSite = SameSiteMode.None;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        });
         builder.Services.AddAuthorization();
     }
 
@@ -36,7 +44,7 @@ public static class BuilderExtension
         this WebApplicationBuilder builder)
     {
         builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(Configuration.ConnectionString));
+            options.UseNpgsql(Configuration.ConnectionString));
     }
 
     public static void AddCrossOrigin(this WebApplicationBuilder builder)
@@ -45,10 +53,7 @@ public static class BuilderExtension
             options => options.AddPolicy(
                 ApiConfiguration.CorsPolicyName,
                 policy => policy
-                    .WithOrigins([
-                        Configuration.BackendUrl,
-                        Configuration.FrontendUrl
-                    ])
+                    .WithOrigins(Configuration.BackendUrl, Configuration.FrontendUrl)
                     .AllowAnyMethod()
                     .AllowAnyHeader()
                     .AllowCredentials()
