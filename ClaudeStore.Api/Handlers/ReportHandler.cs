@@ -74,14 +74,15 @@ public class ReportHandler(AppDbContext context) : IReportHandler
     {
         try
         {
-            var startDate = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+            var now = DateTime.UtcNow;
+            var startDate = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
 
             var incomes = await context
                 .Transactions
                 .AsNoTracking()
                 .Where(x => x.UserId == request.UserId &&
                             x.PaidOrReceivedAt >= startDate &&
-                            x.PaidOrReceivedAt <= DateTime.Now &&
+                            x.PaidOrReceivedAt <= now &&
                             x.Type == ETransactionType.Deposit)
                 .SumAsync(x => x.Amount);
 
@@ -90,7 +91,7 @@ public class ReportHandler(AppDbContext context) : IReportHandler
                 .AsNoTracking()
                 .Where(x => x.UserId == request.UserId &&
                             x.PaidOrReceivedAt >= startDate &&
-                            x.PaidOrReceivedAt <= DateTime.Now &&
+                            x.PaidOrReceivedAt <= now &&
                             x.Type == ETransactionType.Withdraw)
                 .SumAsync(x => x.Amount);
 
