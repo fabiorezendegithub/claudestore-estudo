@@ -1,6 +1,7 @@
 ﻿using ClaudeStore.Api.Common.Api;
 using ClaudeStore.Api.Endpoints.Categories;
 using ClaudeStore.Api.Endpoints.Identity;
+using ClaudeStore.Api.Endpoints.Reports;
 using ClaudeStore.Api.Endpoints.Transactions;
 using ClaudeStore.Api.Models;
 
@@ -44,6 +45,14 @@ public static class Endpoint
             .WithTags("Identity")
             .MapEndpoint<LogoutEndpoint>()
             .MapEndpoint<GetRolesEndpoint>();
+
+        endpoints.MapGroup("v1/reports")
+            .WithTags("Reports")
+            .RequireAuthorization()
+            .MapEndpoint<GetIncomesAndExpensesEndpoint>()
+            .MapEndpoint<GetIncomesByCategoryEndpoint>()
+            .MapEndpoint<GetExpensesByCategoryEndpoint>()
+            .MapEndpoint<GetFinancialSummaryEndpoint>();
     }
 
     private static IEndpointRouteBuilder MapEndpoint<TEndpoint>(this IEndpointRouteBuilder app) where TEndpoint : IEndpoint

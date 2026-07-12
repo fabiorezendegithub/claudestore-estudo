@@ -1,9 +1,9 @@
-CREATE OR REPLACE VIEW "vwIncomesByCategory" AS
+CREATE OR REPLACE VIEW "vwGetIncomesByCategory" AS
 SELECT
     t."UserId", 
     c."Title" AS "Category",
     EXTRACT(YEAR FROM t."PaidOrReceivedAt") AS "Year",
-    SUM(t."Amount") AS "Expenses"
+    SUM(t."Amount") AS "Incomes"
 FROM "Transaction" t
 JOIN "Category" c ON t."CategoryId" = c."Id"
 WHERE t."PaidOrReceivedAt" >= (CURRENT_DATE - INTERVAL '11 months')::date

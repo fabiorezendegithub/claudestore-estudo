@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW "vwExpensesByCategory" AS
+CREATE OR REPLACE VIEW "vwGetExpensesByCategory" AS
 SELECT
     t."UserId", 
     c."Title" AS "Category",

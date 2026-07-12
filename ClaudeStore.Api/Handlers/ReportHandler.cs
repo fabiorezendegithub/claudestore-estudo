@@ -72,23 +72,29 @@ public class ReportHandler(AppDbContext context) : IReportHandler
 
     public async Task<Response<FinancialSummary?>> GetFinancialSummaryReportAsync(GetFinancialSummaryRequest request)
     {
-        var startDate = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
-
         try
         {
-            var data = await context
+            var startDate = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+
+            var incomes = await context
                 .Transactions
                 .AsNoTracking()
                 .Where(x => x.UserId == request.UserId &&
                             x.PaidOrReceivedAt >= startDate &&
-                            x.PaidOrReceivedAt <= DateTime.Now)
-                .GroupBy(x => 1)
-                .Select(x => new FinancialSummary(
-                    request.UserId,
-                    x.Where(ty => ty.Type == ETransactionType.Deposit).Sum(t => t.Amount),
-                    x.Where(ty => ty.Type == ETransactionType.Withdraw).Sum(t => t.Amount)))
-                .FirstOrDefaultAsync();
-        
+                            x.PaidOrReceivedAt <= DateTime.Now &&
+                            x.Type == ETransactionType.Deposit)
+                .SumAsync(x => x.Amount);
+
+            var expenses = await context
+                .Transactions
+                .AsNoTracking()
+                .Where(x => x.UserId == request.UserId &&
+                            x.PaidOrReceivedAt >= startDate &&
+                            x.PaidOrReceivedAt <= DateTime.Now &&
+                            x.Type == ETransactionType.Withdraw)
+                .SumAsync(x => x.Amount);
+
+            var data = new FinancialSummary(request.UserId, incomes, expenses);
             return new Response<FinancialSummary?>(data);
         }
         catch
