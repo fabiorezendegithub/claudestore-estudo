@@ -1,20 +1,27 @@
 @inherits IncomesByCategoryChartComponent
 
-@if (Data.Count > 0)
-{
-    <MudChart T="double"
-        ChartType="ChartType.Pie"
-        InputData="@Data.ToArray()"
-        InputLabels="@Labels.ToArray()"
-        Width="100%"
-        Height="350px" />
-}
-else
+@if (IsLoading)
 {
     <div class="d-flex align-content-center justify-content-center" style="height: 350px">
         <MudProgressCircular
             Indeterminate="true"
             Color="Color.Primary" />
-
+    </div>
+}
+else if (Data.Length > 0)
+{
+    <MudChart T="double"
+        ChartType="ChartType.Pie"
+        ChartOptions="Options"
+        ChartSeries="Series"
+        ChartLabels="Labels"
+        LegendPosition="Position.Bottom"
+        Width="100%"
+        Height="350px" />
+}
+else
+{
+    <div class="d-flex align-center justify-center" style="height: 350px">
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Nenhuma entrada encontrada.</MudText>
     </div>
 }

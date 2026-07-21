@@ -9,8 +9,22 @@ public partial class IncomesByCategoryChartComponent : ComponentBase
 {
     #region Properties
 
-    public List<double> Data { get; set; } = [];
-    public List<string> Labels { get; set; } = [];
+    public ChartOptions Options { get; set; } = new()
+    {
+        ChartPalette =
+        [
+            Colors.Green.Accent4,
+            Colors.Blue.Accent3,
+            Colors.DeepPurple.Accent2,
+            Colors.Teal.Accent4,
+            Colors.Amber.Accent4,
+            Colors.Pink.Accent2
+        ]
+    };
+    public double[] Data { get; set; } = [];
+    public List<ChartSeries<double>> Series { get; set; } = [];
+    public string[] Labels { get; set; } = [];
+    public bool IsLoading { get; set; } = true;
 
     #endregion
 
@@ -31,19 +45,41 @@ public partial class IncomesByCategoryChartComponent : ComponentBase
 
     private async Task GetIncomesByCategoryAsync()
     {
-        var request = new GetIncomesByCategoryRequest();
-        var result = await Handler.GetIncomesByCategoryReportAsync(request);
-
-        if (!result.IsSuccess || result.Data is null)
+        try
         {
-            Snackbar.Add("Falha ao obter os dados", Severity.Error);
-            return;
+            var request = new GetIncomesByCategoryRequest();
+            var result = await Handler.GetIncomesByCategoryReportAsync(request);
+
+            if (!result.IsSuccess || result.Data is null)
+            {
+                Snackbar.Add("Falha ao obter os dados", Severity.Error);
+                return;
+            }
+
+            var items = result.Data
+                .Where(item => item.Incomes != 0)
+                .ToList();
+
+            Labels = items
+                .Select(item => $"{item.Category} ({item.Incomes:C})")
+                .ToArray();
+
+            Data = items
+                .Select(item => Math.Abs((double)item.Incomes))
+                .ToArray();
+
+            Series =
+            [
+                new ChartSeries<double>
+                {
+                    Name = "Entradas",
+                    Data = Data
+                }
+            ];
         }
-
-        foreach (var item in result.Data)
+        finally
         {
-            Labels.Add($"{item.Category} ({item.Incomes:C})");
-            Data.Add(-(double)item.Incomes);
+            IsLoading = false;
         }
     }
 
