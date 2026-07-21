@@ -2,7 +2,7 @@
 
 @if (Data.Count > 0)
 {
-    <MudChart
+    <MudChart T="double"
         ChartType="ChartType.Pie"
         InputData="@Data.ToArray()"
         InputLabels="@Labels.ToArray()"
