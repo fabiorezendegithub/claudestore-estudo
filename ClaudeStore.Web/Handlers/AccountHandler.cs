@@ -2,7 +2,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using ClaudeStore.Core.Handlers;
-using ClaudeStore.Core.Requests;
 using ClaudeStore.Core.Requests.Account;
 using ClaudeStore.Core.Responses;
 
