@@ -11,6 +11,7 @@ public partial class ExpensesByCategoryChartComponent : ComponentBase
 
     public ChartOptions Options { get; set; } = new()
     {
+        ShowLegend = false,
         ChartPalette =
         [
             Colors.Red.Accent4,

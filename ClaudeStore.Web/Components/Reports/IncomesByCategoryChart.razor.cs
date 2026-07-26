@@ -11,6 +11,7 @@ public partial class IncomesByCategoryChartComponent : ComponentBase
 
     public ChartOptions Options { get; set; } = new()
     {
+        ShowLegend = false,
         ChartPalette =
         [
             Colors.Green.Accent4,

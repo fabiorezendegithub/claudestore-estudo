@@ -3,7 +3,7 @@
 
 <MudGrid Justify="Justify.Center">
     <MudItem lg="6" md="12" sm="12" xs="12">
-        <MudCard Class="pa-8">
+        <MudCard Class="pa-8 dashboard-card">
             <MudCardHeader>
                 <CardHeaderContent>
                     <MudText Typo="Typo.h6">Resumo Financeiro</MudText>
@@ -54,31 +54,31 @@
         </MudCard>
     </MudItem>
     <MudItem lg="6" md="12" sm="12" xs="12">
-        <MudCard Class="pa-8">
+        <MudCard Class="pa-8 dashboard-card dashboard-chart-card">
             <MudCardHeader>
                 <MudText Typo="Typo.h6">Receitas e Despesas</MudText>
             </MudCardHeader>
-            <MudCardContent>
+            <MudCardContent Class="dashboard-chart-content">
                 <IncomesAndExpensesChart />
             </MudCardContent>
         </MudCard>
     </MudItem>
     <MudItem lg="6" md="12" sm="12" xs="12">
-        <MudCard Class="pa-8">
+        <MudCard Class="pa-8 dashboard-card dashboard-chart-card">
             <MudCardHeader>
                 <MudText Typo="Typo.h6">Entradas por Categoria</MudText>
             </MudCardHeader>
-            <MudCardContent>
+            <MudCardContent Class="dashboard-chart-content">
                 <IncomesByCategoryChart />
             </MudCardContent>
         </MudCard>
     </MudItem>
     <MudItem lg="6" md="12" sm="12" xs="12">
-        <MudCard Class="pa-8">
+        <MudCard Class="pa-8 dashboard-card dashboard-chart-card">
             <MudCardHeader>
                 <MudText Typo="Typo.h6">Despesas por Categoria</MudText>
             </MudCardHeader>
-            <MudCardContent>
+            <MudCardContent Class="dashboard-chart-content">
                 <ExpensesByCategoryChart />
             </MudCardContent>
         </MudCard>

@@ -10,14 +10,25 @@
 }
 else if (Data.Length > 0)
 {
-    <MudChart T="double"
-        ChartType="ChartType.Pie"
-        ChartOptions="Options"
-        ChartSeries="Series"
-        ChartLabels="Labels"
-        LegendPosition="Position.Bottom"
-        Width="100%"
-        Height="350px" />
+    <div class="dashboard-chart">
+        <MudChart T="double"
+            ChartType="ChartType.Pie"
+            ChartOptions="Options"
+            ChartSeries="Series"
+            ChartLabels="Labels"
+            Width="100%"
+            Height="320px" />
+        <div class="dashboard-chart-legend" aria-label="Legenda do gráfico">
+            @for (var index = 0; index < Labels.Length; index++)
+            {
+                var legendColor = Options.ChartPalette[index % Options.ChartPalette.Length];
+                <div class="dashboard-chart-legend-item">
+                    <span class="dashboard-chart-legend-marker" style="@($"background-color: {legendColor}")"></span>
+                    <span>@Labels[index]</span>
+                </div>
+            }
+        </div>
+    </div>
 }
 else
 {

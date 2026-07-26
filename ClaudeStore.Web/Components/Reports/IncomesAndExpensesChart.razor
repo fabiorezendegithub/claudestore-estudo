@@ -2,14 +2,16 @@
 
 @if (Series is not null)
 {
-    <MudChart T="double"
-        ChartOptions="Options"
-        ChartType="ChartType.Line"
-        ChartSeries="Series"
-        ChartLabels="Labels.ToArray()"
-        CanHideSeries="true"
-        Width="100%"
-        Height="350px" />
+    <div class="dashboard-chart">
+        <MudChart T="double"
+            ChartOptions="Options"
+            ChartType="ChartType.Line"
+            ChartSeries="Series"
+            ChartLabels="Labels.ToArray()"
+            CanHideSeries="true"
+            Width="100%"
+            Height="350px" />
+    </div>
 }
 else
 {

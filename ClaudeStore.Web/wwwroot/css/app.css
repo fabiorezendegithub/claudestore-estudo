@@ -30,6 +30,63 @@ body {
     overflow-y: auto;
 }
 
+.dashboard-card {
+    height: 100%;
+}
+
+.dashboard-chart-card,
+.dashboard-chart-content,
+.dashboard-chart {
+    min-width: 0;
+}
+
+.dashboard-chart {
+    width: 100%;
+    overflow: hidden;
+}
+
+.dashboard-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    width: 100%;
+    padding-top: 0.75rem;
+}
+
+.dashboard-chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--mud-palette-text-primary);
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.dashboard-chart-legend-marker {
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-right: 0.3rem;
+    border-radius: 50%;
+    flex: 0 0 auto;
+}
+
+@media (max-width: 600px) {
+    .dashboard-chart-card {
+        padding: 1rem !important;
+    }
+
+    .dashboard-chart-legend {
+        justify-content: flex-start;
+        gap: 0.5rem 0.75rem;
+    }
+
+    .dashboard-chart-legend-item {
+        flex: 1 1 100%;
+    }
+}
+
 #app,
 .app-layout,
 .app-main-content {
