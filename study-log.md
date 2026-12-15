@@ -5,7 +5,8 @@
 ## Decisões iniciais
 
 - **Repositório de estudo:** cópia pessoal do ClaudeStore (`C:\dev\ClaudeStore-estudo`), branch `estudo-d1`.
-- **Mudança escolhida:** validar a categoria ao criar ou editar uma transação (hoje um `CategoryId` inválido volta como erro 500 com a mensagem da exceção).
+- **Mudança escolhida (D2 em diante):** excluir categoria. Hoje a exclusão apaga em cascata todas as transações da categoria, sem aviso. A decisão de produto (bloquear, avisar ou outra) fica para a descoberta do D2.
+- **Mudança usada só no D1:** validar a categoria ao criar ou editar uma transação (commit `85d0183`). Ficou de exercício, e a demanda do restante da trilha é a de excluir categoria.
 - **Ferramentas:** OpenSpec 2.4.1 (o guia usa a 2.3.0), perfil expandido, Claude Code.
 - **Pendência conhecida:** não há projeto de testes no repositório. Será criado ao longo da trilha (D9).
 - **Pendência conhecida:** dois pacotes com vulnerabilidade apontada no build (`Microsoft.Extensions.Validation`, alta; `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, moderada). Material para o D12.
@@ -79,8 +80,42 @@
 - [x] A segunda rodada teve escopo e validação explícitos. (Sim: ver a rodada 2.)
 - [x] Registrei pelo menos uma suposição incorreta evitada. (Sim: ver a lista acima.)
 
+## D2 — Descoberta e enquadramento do problema (papel de PO)
+
+**Demanda:** impedir a exclusão de categoria que tem transações. Hoje a exclusão apaga em cascata as transações, sem aviso.
+
+**Evidências:** `estudo/d2/01-resumo-entrevista.md`, `02-mapa-de-impacto.md`, `03-hipoteses.md` e `04-mapa-de-exemplos.md`.
+
+**Decisões de produto tomadas no papel de PO:**
+1. Categoria com qualquer transação não pode ser excluída, de qualquer data e tipo.
+2. Para excluir, o usuário apaga ou move as transações antes. Mover tudo de uma vez fica fora do escopo.
+3. A mensagem de bloqueio traz o motivo e a orientação, e aparece na tela do site.
+4. Categoria sem transações é excluída direto. O diálogo atual de confirmação **fica**, sem segundo diálogo.
+5. Categoria inexistente ou de outro usuário continua com "Categoria não encontrada", sem revelar que a categoria existe.
+6. Tempo de resposta: o de hoje basta.
+7. Critério de aceite: três situações (categoria com transações, categoria vazia, categoria esvaziada depois).
+
+**Restrições técnicas que afetam o escopo (descobertas no código):**
+- **A tela mente hoje.** `ListCategories.razor.cs` ignora o resultado da exclusão e mostra "excluída" sempre. A correção da tela entra no escopo, senão o bloqueio da API não aparece.
+- **`ON DELETE CASCADE` no banco.** É o que apaga as transações. Manter o cascade deixa uma corrida possível (transação criada durante a exclusão). Trocar por `Restrict` exige migração. Decisão de arquitetura no D6.
+- **Endpoint converte qualquer falha em HTTP 400.** O código real vai no corpo da resposta. Não muda nesta demanda.
+- **Sem projeto de testes.** A verificação depende do D9.
+- A orientação "apague ou mova" é viável: a edição de transação tem seletor de categoria e a lista tem exclusão.
+
+**Perguntas abertas para o PO (resolver no D3):** texto exato da mensagem de bloqueio, textos de falha de conexão e de erro do servidor, bloqueio do segundo clique, sessão expirada fora do escopo.
+
+**Observação sobre o papel de PO:** a primeira resposta da entrevista já veio como solução ("bloquear"). O problema foi registrado à parte, no resumo.
+
+## Antes de avançar (D2) — conferir você mesmo
+
+- [ ] O problema está descrito sem antecipar a solução. (Sugestão: sim, na seção "Problema" do resumo. A decisão de bloquear ficou separada.)
+- [ ] As restrições técnicas relevantes estão registradas junto do escopo. (Sugestão: sim, acima.)
+- [ ] Nenhuma pergunta respondível pelo código ficou aberta. (Sugestão: sim, ver `03-hipoteses.md`. Só ficaram H1 e H4, que não são respondíveis só pelo código.)
+- [ ] As decisões de produto estão marcadas no diário com o papel de PO. (Sugestão: sim, acima.)
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura concluída | Exercício e evidência | Erros, decisões e próxima ação |
 |---|---|---|---|---|
 | 15/12/2026 · D1 | Desenvolvedor | Concluída: Fundamentos do guia, OpenSpec README e Concepts, visão geral e boas práticas do Claude Code. | Rodada 1 (pedido informal) e rodada 2 (`/openspec-propose` + `/openspec-apply-change`) da mudança "validar categoria da transação". Evidência: mudança `openspec/changes/validar-categoria-transacao/`, commit `85d0183`, seções "D1" deste diário. | Rodadas feitas na mesma sessão, com contexto prévio do repositório. Suposição incorreta evitada: 404 no corpo contra HTTP 400 real, e edição fora do escopo. Módulo concluído pelo desenvolvedor em 15/12/2026, com o checklist marcado. Sem testes no projeto (D9). Próxima ação: D2. |
+| 15/12/2026 · D2 | PO | **Pendente:** Mapeamento por exemplos e Fluxos comuns do Claude Code. | Entrevista socrática, `/openspec-explore`, mapa de impacto, hipóteses e mapa de exemplos em `estudo/d2/`. | Entrevista conduzida na mesma sessão do agente, com o desenvolvedor respondendo como PO. Principal achado: a tela diz "excluída" mesmo se a exclusão falhar. 5 perguntas abertas para o D3. Próxima ação: D3. |
