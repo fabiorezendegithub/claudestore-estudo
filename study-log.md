@@ -83,4 +83,4 @@
 
 | Data e módulo | Papel exercido | Leitura concluída | Exercício e evidência | Erros, decisões e próxima ação |
 |---|---|---|---|---|
-|  |  |  |  |  |
+| 15/12/2026 · D1 | Desenvolvedor | Concluída: Fundamentos do guia, OpenSpec README e Concepts, visão geral e boas práticas do Claude Code. | Rodada 1 (pedido informal) e rodada 2 (`/openspec-propose` + `/openspec-apply-change`) da mudança "validar categoria da transação". Evidência: mudança `openspec/changes/validar-categoria-transacao/`, commit `85d0183`, seções "D1" deste diário. | Rodadas feitas na mesma sessão, com contexto prévio do repositório. Suposição incorreta evitada: 404 no corpo contra HTTP 400 real, e edição fora do escopo. Módulo concluído pelo desenvolvedor em 15/12/2026, com o checklist marcado. Sem testes no projeto (D9). Próxima ação: D2. |
