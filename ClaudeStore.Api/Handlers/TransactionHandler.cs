@@ -15,6 +15,9 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
     {
         try
         {
+            if (!await CategoryExistsAsync(request.CategoryId, request.UserId))
+                return new Response<Transaction?>(null, 404, "Categoria não encontrada");
+
             if (request is { Type: ETransactionType.Withdraw, Amount: >= 0 })
                 request.Amount *= -1;
             
@@ -53,6 +56,9 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
 
             if (transaction is null)
                 return new Response<Transaction?>(null, 404, "Transação não encontrada");
+
+            if (!await CategoryExistsAsync(request.CategoryId, request.UserId))
+                return new Response<Transaction?>(null, 404, "Categoria não encontrada");
 
             transaction.Title = request.Title;
             transaction.Amount = request.Amount;
@@ -143,6 +149,15 @@ public class TransactionHandler(AppDbContext context) : ITransactionHandler
         {
             return new PagedResponse<List<Transaction>>(null, 500, $"Não foi possível obter as transações: {ex.Message}");
         }
+    }
+
+    private async Task<bool> CategoryExistsAsync(long categoryId, string userId)
+    {
+        return await context
+            .Categories
+            .AsNoTracking()
+            .AnyAsync(x => x.Id == categoryId &&
+                           x.UserId == userId);
     }
 
     private static DateTime? AsUtc(DateTime? date)
