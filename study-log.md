@@ -108,14 +108,14 @@
 
 ## Antes de avançar (D2) — conferir você mesmo
 
-- [ ] O problema está descrito sem antecipar a solução. (Sugestão: sim, na seção "Problema" do resumo. A decisão de bloquear ficou separada.)
-- [ ] As restrições técnicas relevantes estão registradas junto do escopo. (Sugestão: sim, acima.)
-- [ ] Nenhuma pergunta respondível pelo código ficou aberta. (Sugestão: sim, ver `03-hipoteses.md`. Só ficaram H1 e H4, que não são respondíveis só pelo código.)
-- [ ] As decisões de produto estão marcadas no diário com o papel de PO. (Sugestão: sim, acima.)
+- [x] O problema está descrito sem antecipar a solução.
+- [x] As restrições técnicas relevantes estão registradas junto do escopo.
+- [x] Nenhuma pergunta respondível pelo código ficou aberta.
+- [x] As decisões de produto estão marcadas no diário com o papel de PO.
 
 ## Módulos
 
-| Data e módulo | Papel exercido | Leitura concluída | Exercício e evidência | Erros, decisões e próxima ação |
+| Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
 |---|---|---|---|---|
-| 15/12/2026 · D1 | Desenvolvedor | Concluída: Fundamentos do guia, OpenSpec README e Concepts, visão geral e boas práticas do Claude Code. | Rodada 1 (pedido informal) e rodada 2 (`/openspec-propose` + `/openspec-apply-change`) da mudança "validar categoria da transação". Evidência: mudança `openspec/changes/validar-categoria-transacao/`, commit `85d0183`, seções "D1" deste diário. | Rodadas feitas na mesma sessão, com contexto prévio do repositório. Suposição incorreta evitada: 404 no corpo contra HTTP 400 real, e edição fora do escopo. Módulo concluído pelo desenvolvedor em 15/12/2026, com o checklist marcado. Sem testes no projeto (D9). Próxima ação: D2. |
-| 15/12/2026 · D2 | PO | **Pendente:** Mapeamento por exemplos e Fluxos comuns do Claude Code. | Entrevista socrática, `/openspec-explore`, mapa de impacto, hipóteses e mapa de exemplos em `estudo/d2/`. | Entrevista conduzida na mesma sessão do agente, com o desenvolvedor respondendo como PO. Principal achado: a tela diz "excluída" mesmo se a exclusão falhar. 5 perguntas abertas para o D3. Próxima ação: D3. |
+| 15/12/2026 · D1 | Desenvolvedor | Finalizada: Fundamentos do guia, OpenSpec README e Concepts, visão geral e boas práticas do Claude Code. | Rodada 1 (pedido informal) e rodada 2 (`/openspec-propose` + `/openspec-apply-change`) da mudança "validar categoria da transação". Evidência: mudança `openspec/changes/validar-categoria-transacao/`, commit `85d0183`, seções "D1" deste diário. | Rodadas feitas na mesma sessão, com contexto prévio do repositório. Suposição incorreta evitada: 404 no corpo contra HTTP 400 real, e edição fora do escopo. Módulo finalizado pelo desenvolvedor em 15/12/2026, com o checklist marcado. Sem testes no projeto (D9). Próxima ação: D2. |
+| 15/12/2026 · D2 | PO | Finalizada: Mapeamento por exemplos e Fluxos comuns do Claude Code. | Entrevista socrática, `/openspec-explore`, mapa de impacto, hipóteses e mapa de exemplos em `estudo/d2/`. | Entrevista conduzida na mesma sessão do agente, com o desenvolvedor respondendo como PO. Principal achado: a tela diz "excluída" mesmo se a exclusão falhar. 5 perguntas abertas para o D3. Módulo finalizado pelo desenvolvedor em 15/12/2026, com o checklist marcado. Próxima ação: D3. |
