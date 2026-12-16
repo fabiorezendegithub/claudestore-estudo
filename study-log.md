@@ -113,9 +113,43 @@
 - [x] Nenhuma pergunta respondível pelo código ficou aberta.
 - [x] As decisões de produto estão marcadas no diário com o papel de PO.
 
+## D3 — Proposta e especificação funcional (papel de desenvolvedor, com decisões do PO)
+
+**Decisões do PO (registradas aqui, não tomadas pelo agente):**
+1. Termo oficial: "lançamento". "Transação" é sinônimo proibido nas regras.
+2. Mensagem de bloqueio: "Não é possível excluir a categoria {nome}: ela possui lançamentos. Exclua ou mova os lançamentos antes."
+3. Falha genérica: "Não foi possível excluir a categoria {nome}. Tente novamente em instantes."
+4. A API não devolve texto de exceção. O erro completo vai para o log.
+5. Sem código de referência na mensagem.
+6. Pedido repetido com exclusão em andamento não gera segundo pedido.
+7. Sessão expirada fica fora do escopo, sem anunciar exclusão.
+8. Na exclusão de categoria, a API responde HTTP 409 no bloqueio por lançamentos (com a mensagem de bloqueio) e HTTP 500 na falha inesperada (sem detalhe técnico). Vale só para a exclusão de categoria e é uma exceção ao item "Mudar o status HTTP dos endpoints", fora do escopo no D2. "Categoria não encontrada" continua em HTTP 400.
+9. No cenário de lançamento registrado durante a exclusão, os dois finais são aceitos (bloqueio da exclusão, ou exclusão concluída e lançamento recusado com "Categoria não encontrada"); em nenhum deles um lançamento é excluído.
+10. Aprovados os sinônimos proibidos de docs/vocabulario.md.
+
+**Produzido:**
+- `openspec/changes/impedir-exclusao-categoria-com-lancamentos/`: `proposal.md` e delta de especificação com 10 requisitos. `openspec validate --strict` passou. `design.md` e `tasks.md` estão pendentes.
+- `docs/vocabulario.md`.
+
+**Desvio do guia:** usei `openspec new change` e `openspec instructions` em vez de `/openspec-propose`. O propose geraria também `design.md` e `tasks.md`, que pertencem ao D6 e ao D7.
+
+**Forma de trabalho:** orquestrador com subagentes. O Sonnet levantou as regras atuais e o Opus escreveu os artefatos.
+
+**Demanda separada ("Manter a categoria ao editar lançamento"):** a tela de edição trocava a categoria do lançamento. Corrigida à parte, na branch `fix-categoria-edicao`. Build OK. Não testada no navegador.
+
+**Pendências:**
+- Não há decisões do PO em aberto. `design.md` e `tasks.md` continuam pendentes para D6/D7.
+
+## Antes de avançar (D3) — conferir você mesmo
+
+- [ ] Cada requisito é verificável por teste ou inspeção objetiva.
+- [ ] Os requisitos de qualidade têm medida.
+- [ ] Há casos negativos e de limite.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
 |---|---|---|---|---|
 | 15/12/2026 · D1 | Desenvolvedor | Finalizada: Fundamentos do guia, OpenSpec README e Concepts, visão geral e boas práticas do Claude Code. | Rodada 1 (pedido informal) e rodada 2 (`/openspec-propose` + `/openspec-apply-change`) da mudança "validar categoria da transação". Evidência: mudança `openspec/changes/validar-categoria-transacao/`, commit `85d0183`, seções "D1" deste diário. | Rodadas feitas na mesma sessão, com contexto prévio do repositório. Suposição incorreta evitada: 404 no corpo contra HTTP 400 real, e edição fora do escopo. Módulo finalizado pelo desenvolvedor em 15/12/2026, com o checklist marcado. Sem testes no projeto (D9). Próxima ação: D2. |
 | 15/12/2026 · D2 | PO | Finalizada: Mapeamento por exemplos e Fluxos comuns do Claude Code. | Entrevista socrática, `/openspec-explore`, mapa de impacto, hipóteses e mapa de exemplos em `estudo/d2/`. | Entrevista conduzida na mesma sessão do agente, com o desenvolvedor respondendo como PO. Principal achado: a tela diz "excluída" mesmo se a exclusão falhar. 5 perguntas abertas para o D3. Módulo finalizado pelo desenvolvedor em 15/12/2026, com o checklist marcado. Próxima ação: D3. |
+| 16/12/2026 · D3 | Desenvolvedor e PO | Em andamento: Proposta e especificação funcional. | Mudança `openspec/changes/impedir-exclusao-categoria-com-lancamentos/` (proposal e delta com 10 requisitos, validada) e `docs/vocabulario.md`. Evidência: pasta da mudança e seção "D3" deste diário. | Pendentes: `design.md` e `tasks.md` (D6 e D7). Não há decisões do PO em aberto. Checklist do D3 ainda desmarcado. Próxima ação: conferir o checklist do D3 e então concluí-lo. |
