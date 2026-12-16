@@ -127,7 +127,7 @@ public partial class EditTransactionPage : ComponentBase
             if (result.IsSuccess)
             {
                 Categories = result.Data ?? [];
-                InputModel.CategoryId = Categories.FirstOrDefault()?.Id ?? 0;
+                await EnsureCurrentCategoryAsync();
             }
         }
         catch (Exception ex)
@@ -137,6 +137,27 @@ public partial class EditTransactionPage : ComponentBase
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    // A listagem é paginada: a categoria atual pode não ter vindo na primeira página.
+    private async Task EnsureCurrentCategoryAsync()
+    {
+        if (InputModel.CategoryId == 0 || Categories.Any(x => x.Id == InputModel.CategoryId))
+            return;
+
+        try
+        {
+            var request = new GetByIdCategoryRequest { Id = InputModel.CategoryId };
+            var result = await CategoryHandler.GetByIdAsync(request);
+            if (result is { IsSuccess: true, Data: not null })
+                Categories.Add(result.Data);
+            else
+                Snackbar.Add("Não foi possível carregar a categoria atual", Severity.Warning);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Não foi possível carregar a categoria atual", Severity.Warning);
         }
     }
 
