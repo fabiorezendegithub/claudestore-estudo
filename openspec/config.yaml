@@ -4,16 +4,26 @@ context: |
   Language: português do Brasil
   All artifacts must be written in português do Brasil.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  ClaudeStore é um produto de finanças pessoais. Todo dado pessoal segue a LGPD.
+  Cada usuário só acessa os próprios dados; toda regra de autorização é validada no servidor.
+  Registros de log e mensagens ao usuário não expõem segredo, dado pessoal nem detalhe técnico do erro.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - Registrar o fora do escopo
+    - Citar a origem da demanda (não há ligação com o Azure DevOps)
+  specs:
+    - Todo requisito tem ao menos um cenário negativo ou de limite
+    - "Toda regra de negócio tem uma linha \"Regra:\" em SBVR, com termos de docs/vocabulario.md"
+    - Requisitos que envolvem dado pessoal declaram a base legal; se ainda não definida, registrar como ponto em aberto
+    - Requisito de desempenho tem meta numérica (ex. p95 em milissegundos)
+  design:
+    - Declarar a estratégia de testes por nível e os trechos legados sem testes
+  tasks:
+    - Cada tarefa cabe em até meio dia de trabalho
+    - Código existente sem testes recebe testes de caracterização antes de ser alterado
+    - Cada cenário observável na interface tem um teste Playwright
+    - Cada requisito de desempenho tem um teste de carga
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
