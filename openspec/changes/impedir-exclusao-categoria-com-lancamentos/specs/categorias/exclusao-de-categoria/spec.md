@@ -2,146 +2,267 @@
 
 ## Purpose
 
-Define quando uma categoria pode ser excluída pelo seu dono, o que o usuário é informado em cada resultado da exclusão e a garantia de que excluir uma categoria nunca exclui um lançamento.
+Define quando uma categoria pode ser excluída pelo seu dono, o que o usuário é informado em cada resultado do pedido de exclusão e a garantia de que excluir uma categoria nunca exclui um lançamento.
 
 ## ADDED Requirements
 
 ### Requirement: Bloqueio da exclusão de categoria com lançamentos
-O sistema SHALL recusar a exclusão de uma categoria que possui ao menos um lançamento, de qualquer data e de qualquer tipo, mantendo a categoria.
+O sistema SHALL recusar com bloqueio o pedido de exclusão de uma categoria que possui ao menos um lançamento do dono da categoria, de qualquer data e de qualquer tipo, mantendo a categoria.
 Regra: É proibido que uma categoria seja excluída se ela possuir ao menos um lançamento.
 
-#### Scenario: Categoria com exatamente um lançamento antigo é bloqueada
-- **WHEN** o usuário A confirma a exclusão da categoria "Salário", que é dele e possui exatamente 1 lançamento, de março de 2023
-- **THEN** a categoria "Salário" não é excluída e continua na lista de categorias do usuário A
+#### Scenario: Categoria com exatamente um lançamento antigo recebe bloqueio
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Salário", que é dele e possui exatamente 1 lançamento, de março de 2023
+- **THEN** o pedido recebe bloqueio e a categoria "Salário" continua na lista de categorias do usuário A
 
-#### Scenario: Categoria com zero lançamentos não é bloqueada
-- **WHEN** o usuário A confirma a exclusão da categoria "Teste", que é dele e possui 0 lançamentos
-- **THEN** a exclusão não é recusada por posse de lançamento
+#### Scenario: Lançamento sem data de pagamento também bloqueia
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Lazer", que é dele e possui 1 lançamento de saque de 80,00 sem data de pagamento
+- **THEN** o pedido recebe bloqueio e a categoria "Lazer" continua existindo
 
-#### Scenario: Lançamento ainda sem data de pagamento também bloqueia
-- **WHEN** o usuário A confirma a exclusão da categoria "Lazer", que é dele e possui 1 lançamento de saque de 80,00 sem data de pagamento
-- **THEN** a categoria "Lazer" não é excluída
+#### Scenario: Depósito com recebimento futuro também bloqueia
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Freelance", que é dele e possui 1 lançamento de depósito de 1.500,00 com data de recebimento 10/01/2027, sendo hoje 16/12/2026
+- **THEN** o pedido recebe bloqueio e a categoria "Freelance" continua existindo
+
+#### Scenario: Categoria que perdeu o único lançamento não recebe bloqueio
+- **WHEN** o usuário A move o único lançamento da categoria "Viagem" para a categoria "Lazer" e depois faz o pedido de exclusão de "Viagem", que fica com 0 lançamentos
+- **THEN** o pedido não recebe bloqueio e resulta em exclusão concluída
 
 ### Requirement: Exclusão de categoria sem lançamentos
-O sistema SHALL excluir a categoria do usuário que não possui nenhum lançamento, depois que o usuário confirma a exclusão, sem pedir confirmação adicional.
-Regra: É permitido que uma categoria seja excluída somente se ela não possuir nenhum lançamento.
+O sistema SHALL excluir a categoria sem lançamentos a pedido do dono, com as ressalvas da Regra.
+Regra: É obrigatório que cada pedido de exclusão processado pelo servidor, do dono de uma categoria sem lançamentos, resulte em exclusão concluída, salvo na falha inesperada ou quando um lançamento é registrado na categoria durante o pedido.
 
-#### Scenario: Categoria vazia é excluída após a confirmação
-- **WHEN** o usuário A confirma a exclusão da categoria "Teste", que é dele e possui 0 lançamentos
-- **THEN** a categoria "Teste" é excluída e deixa de aparecer na lista de categorias do usuário A
+#### Scenario: Categoria vazia é excluída
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste", que é dele e possui 0 lançamentos
+- **THEN** o pedido resulta em exclusão concluída e "Teste" deixa de aparecer na lista de categorias do usuário A
 
 #### Scenario: Categoria esvaziada passa a poder ser excluída
-- **WHEN** o usuário A exclui os 3 lançamentos da categoria "Mercado" e depois confirma a exclusão de "Mercado"
-- **THEN** a categoria "Mercado" é excluída
-
-#### Scenario: Categoria com lançamento não é excluída
-- **WHEN** o usuário A confirma a exclusão da categoria "Mercado", que possui 3 lançamentos
-- **THEN** a categoria "Mercado" continua existindo
+- **WHEN** o usuário A exclui os 3 lançamentos da categoria "Mercado" e depois faz o pedido de exclusão de "Mercado"
+- **THEN** o pedido não recebe bloqueio, resulta em exclusão concluída e "Mercado" deixa de existir
 
 ### Requirement: Mensagem de bloqueio com motivo e orientação
-O sistema SHALL informar ao usuário, quando a exclusão é recusada por posse de lançamento, a mensagem "Não é possível excluir a categoria {nome}: ela possui lançamentos. Exclua ou mova os lançamentos antes.", com o nome da categoria.
-Regra: É obrigatório que toda recusa de exclusão por posse de lançamento informe ao usuário o nome da categoria, o motivo e a orientação de excluir ou mover os lançamentos.
+O sistema SHALL informar ao usuário, em cada bloqueio, a mensagem de bloqueio com o nome da categoria: "Não é possível excluir a categoria {nome}: ela possui lançamentos. Exclua ou mova os lançamentos antes."
+Regra: É obrigatório que cada bloqueio informe a mensagem de bloqueio ao usuário que faz o pedido de exclusão.
 
-#### Scenario: Bloqueio informa motivo e orientação
-- **WHEN** o usuário A confirma a exclusão da categoria "Mercado", que possui 3 lançamentos
+#### Scenario: Bloqueio informa a mensagem de bloqueio
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Mercado", que possui 3 lançamentos
 - **THEN** o usuário A é informado com a mensagem "Não é possível excluir a categoria Mercado: ela possui lançamentos. Exclua ou mova os lançamentos antes."
 
+#### Scenario: Bloqueio não mostra a mensagem genérica de falha
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Mercado", que possui 3 lançamentos
+- **THEN** o usuário A não é informado com "Não foi possível excluir a categoria Mercado. Tente novamente em instantes."
+
 #### Scenario: Exclusão concluída não mostra a mensagem de bloqueio
-- **WHEN** o usuário A confirma a exclusão da categoria "Teste", que possui 0 lançamentos
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste", que possui 0 lançamentos
 - **THEN** o usuário A não recebe a mensagem de bloqueio
 
 ### Requirement: Preservação dos lançamentos na exclusão de categoria
-O sistema SHALL manter todos os lançamentos existentes, sem exclusão e sem alteração, em qualquer pedido de exclusão de categoria, inclusive quando um lançamento é registrado na categoria enquanto a exclusão está em andamento.
-Regra: É impossível que a exclusão de uma categoria exclua algum lançamento.
+O sistema SHALL manter todos os lançamentos existentes em qualquer pedido de exclusão de categoria, inclusive quando um lançamento é registrado na categoria enquanto o pedido de exclusão está em andamento.
+Regra: É proibido que um pedido de exclusão de categoria exclua algum lançamento.
+
+#### Scenario: Exclusão concluída não afeta lançamentos de outra categoria
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste", que possui 0 lançamentos, e a categoria "Mercado" dele possui 2 lançamentos
+- **THEN** o pedido resulta em exclusão concluída e os 2 lançamentos de "Mercado" continuam existindo
 
 #### Scenario: Bloqueio preserva os lançamentos
-- **WHEN** o usuário A confirma a exclusão da categoria "Mercado", que possui 3 lançamentos de 50,00, 120,00 e 35,90
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Mercado", que possui 3 lançamentos de 50,00, 120,00 e 35,90
 - **THEN** os 3 lançamentos continuam existindo, na categoria "Mercado", com os mesmos valores
 
 #### Scenario: Lançamento registrado durante a exclusão não é excluído
-- **WHEN** o usuário A confirma a exclusão da categoria "Teste", que possui 0 lançamentos, e, enquanto a exclusão está em andamento, registra em outra aba um lançamento de 20,00 na categoria "Teste"
-- **THEN** nenhum lançamento é excluído: ou a exclusão é recusada com a mensagem de bloqueio e o lançamento de 20,00 continua em "Teste", ou a exclusão termina antes e o registro do lançamento é recusado com "Categoria não encontrada"
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste", que possui 0 lançamentos, e, antes da resposta desse pedido, o usuário A registra um lançamento de 20,00 na categoria "Teste"
+- **THEN** nenhum lançamento é excluído, e o resultado é um destes dois: o pedido de exclusão recebe bloqueio e o lançamento de 20,00 continua na categoria "Teste"; ou o pedido de exclusão resulta em exclusão concluída e o lançamento de 20,00 não é registrado
 
 ### Requirement: Somente o dono exclui a categoria
-O sistema SHALL permitir a exclusão de uma categoria apenas ao seu dono, e SHALL responder "Categoria não encontrada" quando a categoria não existe ou pertence a outro usuário, com ou sem lançamentos, sem revelar a existência dela.
-Regra: É permitido que uma categoria seja excluída somente se o usuário que pede a exclusão for o dono da categoria.
+O sistema SHALL responder com categoria não encontrada, sem excluir nada, ao pedido de exclusão de uma categoria que não existe ou que pertence a outro usuário, com ou sem lançamentos.
+Regra: É proibido que uma categoria seja excluída por um pedido de exclusão feito por um usuário que não é o dono dela.
 
 #### Scenario: Dono exclui a própria categoria vazia
-- **WHEN** o usuário A confirma a exclusão da categoria 5, "Teste", que é dele e possui 0 lançamentos
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 5, "Teste", que é dele e possui 0 lançamentos
 - **THEN** a categoria 5 é excluída
 
 #### Scenario: Outro usuário tenta excluir categoria com lançamentos
-- **WHEN** a usuária B pede a exclusão da categoria 7, que pertence ao usuário A e possui 3 lançamentos
+- **WHEN** a usuária B faz o pedido de exclusão da categoria 7, que pertence ao usuário A e possui 3 lançamentos
 - **THEN** a categoria 7 e os 3 lançamentos continuam existindo e a usuária B é informada com "Categoria não encontrada", sem a mensagem de bloqueio
 
-#### Scenario: Respostas idênticas para categoria inexistente e de outro usuário
-- **WHEN** a usuária B pede a exclusão da categoria 999, que não existe, e depois da categoria 7, que pertence ao usuário A
-- **THEN** as duas respostas são idênticas, com a mensagem "Categoria não encontrada"
+#### Scenario: Outro usuário tenta excluir categoria vazia
+- **WHEN** a usuária B faz o pedido de exclusão da categoria 8, que pertence ao usuário A e possui 0 lançamentos
+- **THEN** a categoria 8 continua existindo e a usuária B é informada com "Categoria não encontrada"
+
+### Requirement: Resposta idêntica para categoria inexistente e de outro usuário
+O sistema SHALL devolver, para o pedido de exclusão de uma categoria de outro usuário, a mesma resposta, com o mesmo status da resposta e a mesma mensagem, que devolve para uma categoria que não existe.
+Regra: É obrigatório que cada resposta a um pedido de exclusão de uma categoria de outro usuário seja idêntica à resposta a um pedido de exclusão de uma categoria que não existe.
+
+#### Scenario: Respostas idênticas para categoria inexistente e categoria de outro usuário
+- **WHEN** a usuária B faz o pedido de exclusão da categoria 999, que não existe, e depois da categoria 8, que pertence ao usuário A e possui 0 lançamentos
+- **THEN** as duas respostas são idênticas, com status da resposta 400 e a mensagem "Categoria não encontrada"
+
+#### Scenario: Lançamentos da categoria de outro usuário não mudam a resposta
+- **WHEN** a usuária B faz o pedido de exclusão da categoria 999, que não existe, e depois da categoria 7, que pertence ao usuário A e possui 3 lançamentos
+- **THEN** as duas respostas são idênticas, com status da resposta 400 e a mensagem "Categoria não encontrada", e nenhuma delas traz a mensagem de bloqueio
+
+### Requirement: Recusa de pedido sem autenticação
+O sistema SHALL recusar cada pedido sem autenticação, sem excluir nenhuma categoria e sem alterar nenhum lançamento.
+Regra: É proibido que um pedido sem autenticação resulte em exclusão de categoria.
+
+#### Scenario: Pedido sem autenticação é recusado
+- **WHEN** um pedido sem autenticação pede a exclusão da categoria 7, que pertence ao usuário A e possui 3 lançamentos
+- **THEN** o pedido é recusado, a categoria 7 continua existindo e os 3 lançamentos continuam iguais
+
+#### Scenario: Pedido sem autenticação de categoria vazia é recusado
+- **WHEN** um pedido sem autenticação pede a exclusão da categoria 5, que pertence ao usuário A e possui 0 lançamentos
+- **THEN** o pedido é recusado e a categoria 5 continua existindo
+
+#### Scenario: Pedido sem autenticação de categoria inexistente é recusado
+- **WHEN** um pedido sem autenticação pede a exclusão da categoria 999, que não existe
+- **THEN** o pedido é recusado e nenhuma categoria é excluída
+
+#### Scenario: Pedido do dono autenticado não é recusado
+- **WHEN** o usuário A, autenticado, faz o pedido de exclusão da categoria 6, "Viagem", que é dele e possui 0 lançamentos
+- **THEN** o pedido não é recusado e a categoria 6 é excluída
+
+### Requirement: Status da resposta da exclusão
+O sistema SHALL devolver o status da resposta conforme o resultado do pedido de exclusão: 200 na exclusão concluída, 409 no bloqueio, 400 em categoria não encontrada e 500 na falha inesperada.
+Regra: É obrigatório que cada resposta a um pedido de exclusão tenha o status da resposta definido para o seu resultado.
+
+#### Scenario: Exclusão concluída devolve 200
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 5, "Teste", que possui 0 lançamentos
+- **THEN** a resposta tem status da resposta 200
+
+#### Scenario: Bloqueio devolve 409
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Mercado", que possui 3 lançamentos
+- **THEN** a resposta tem status da resposta 409, e não 400
+
+#### Scenario: Categoria não encontrada devolve 400
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 999, que não existe
+- **THEN** a resposta tem status da resposta 400
+
+#### Scenario: Falha inesperada devolve 500
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 5 e o banco de dados recusa a conexão durante o processamento
+- **THEN** a resposta tem status da resposta 500
 
 ### Requirement: Anúncio de exclusão somente quando ela ocorreu
-O sistema SHALL informar ao usuário que a categoria foi excluída, e retirá-la da lista de categorias, somente quando a exclusão foi concluída; em bloqueio, categoria não encontrada, falha ou sessão expirada, a categoria continua na lista e nenhuma exclusão é anunciada.
-Regra: É proibido que o usuário seja informado da exclusão de uma categoria que não foi excluída.
+O sistema SHALL informar ao usuário que a categoria foi excluída, e retirá-la da lista de categorias, quando o pedido de exclusão resulta em exclusão concluída.
+Regra: É proibido que o usuário seja informado da exclusão de uma categoria cujo pedido de exclusão não resultou em exclusão concluída.
 
 #### Scenario: Exclusão concluída é anunciada
-- **WHEN** o usuário A confirma a exclusão da categoria "Teste", que possui 0 lançamentos, e a exclusão é concluída
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste", que possui 0 lançamentos, e o pedido resulta em exclusão concluída
 - **THEN** o usuário A é informado de que a categoria "Teste" foi excluída e ela sai da lista
 
 #### Scenario: Bloqueio não é anunciado como exclusão
-- **WHEN** o usuário A confirma a exclusão da categoria "Mercado", que possui 3 lançamentos
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Mercado", que possui 3 lançamentos
 - **THEN** "Mercado" continua na lista e o usuário A não é informado de nenhuma exclusão
 
 #### Scenario: Categoria não encontrada não é anunciada como exclusão
-- **WHEN** o usuário A pede a exclusão da categoria 999, que não existe
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 999, que não existe
 - **THEN** o usuário A é informado com "Categoria não encontrada" e não é informado de nenhuma exclusão
 
-#### Scenario: Sessão expirada não é anunciada como exclusão
-- **WHEN** o usuário A confirma a exclusão da categoria "Teste" com a sessão expirada
-- **THEN** "Teste" continua na lista, o usuário A é informado com "Não foi possível excluir a categoria Teste. Tente novamente em instantes." e não é informado de nenhuma exclusão
+#### Scenario: Falha inesperada não é anunciada como exclusão
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste" e o banco de dados recusa a conexão durante o processamento
+- **THEN** "Teste" continua na lista e o usuário A não é informado de nenhuma exclusão
 
-### Requirement: Mensagem genérica em falha da exclusão
-O sistema SHALL informar ao usuário a mensagem "Não foi possível excluir a categoria {nome}. Tente novamente em instantes." em qualquer falha da exclusão que não seja bloqueio nem categoria não encontrada, mantendo a categoria na lista.
-Regra: É obrigatório que toda falha da exclusão de categoria que não seja bloqueio nem categoria não encontrada seja informada ao usuário com a mensagem genérica de falha.
+#### Scenario: Falha de comunicação não é anunciada como exclusão
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste" com a sessão expirada
+- **THEN** "Teste" continua na lista e o usuário A não é informado de nenhuma exclusão
+
+### Requirement: Mensagem genérica na falha inesperada
+O sistema SHALL informar ao usuário a mensagem genérica de falha, "Não foi possível excluir a categoria {nome}. Tente novamente em instantes.", em cada falha inesperada, mantendo a categoria na lista.
+Regra: É obrigatório que cada falha inesperada informe a mensagem genérica de falha ao usuário que faz o pedido de exclusão.
+
+#### Scenario: Falha inesperada mostra somente a mensagem genérica
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste" e o banco de dados recusa a conexão com o texto "Connection refused"
+- **THEN** a mensagem informada ao usuário A é exatamente "Não foi possível excluir a categoria Teste. Tente novamente em instantes.", sem o trecho "Connection refused", e "Teste" continua na lista
+
+#### Scenario: Exclusão concluída não mostra a mensagem genérica
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste", que possui 0 lançamentos, e o pedido resulta em exclusão concluída
+- **THEN** o usuário A não é informado com "Não foi possível excluir a categoria Teste. Tente novamente em instantes."
+
+### Requirement: Mensagem genérica na falha de comunicação
+O sistema SHALL informar ao usuário a mensagem genérica de falha, "Não foi possível excluir a categoria {nome}. Tente novamente em instantes.", em cada falha de comunicação.
+Regra: É obrigatório que cada falha de comunicação informe a mensagem genérica de falha ao usuário que faz o pedido de exclusão.
 
 #### Scenario: Servidor indisponível mostra a mensagem genérica
-- **WHEN** o usuário A confirma a exclusão da categoria "Teste" e o servidor está indisponível
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste" e o servidor está indisponível
 - **THEN** o usuário A é informado com "Não foi possível excluir a categoria Teste. Tente novamente em instantes." e "Teste" continua na lista
 
-#### Scenario: Falha não mostra texto técnico ao usuário
-- **WHEN** o usuário A confirma a exclusão da categoria "Teste" e o banco de dados recusa a conexão com o texto "Connection refused"
-- **THEN** a mensagem informada ao usuário A é exatamente "Não foi possível excluir a categoria Teste. Tente novamente em instantes.", sem o trecho "Connection refused"
+#### Scenario: Sem conexão mostra a mensagem genérica
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste" sem conexão com a internet
+- **THEN** o usuário A é informado com "Não foi possível excluir a categoria Teste. Tente novamente em instantes." e "Teste" continua na lista
+
+#### Scenario: Sessão expirada mostra a mensagem genérica
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste" com a sessão expirada
+- **THEN** o usuário A é informado com "Não foi possível excluir a categoria Teste. Tente novamente em instantes." e "Teste" continua na lista
+
+#### Scenario: Pedido processado pelo servidor não é tratado como falha de comunicação
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste", que já foi excluída em outra aba, e o servidor responde categoria não encontrada
+- **THEN** o usuário A é informado com "Categoria não encontrada" e não é informado com "Não foi possível excluir a categoria Teste. Tente novamente em instantes."
 
 ### Requirement: Resposta da exclusão sem detalhe técnico
-O sistema SHALL responder ao pedido de exclusão de categoria sem incluir texto de exceção, rastreamento de pilha ou mensagem do banco de dados, em qualquer resultado.
-Regra: É proibido que a resposta a um pedido de exclusão de categoria contenha detalhe técnico de falha.
+O sistema SHALL devolver cada resposta a um pedido de exclusão sem detalhe técnico de falha, como texto de exceção, rastreamento de pilha ou mensagem do banco de dados, em qualquer resultado.
+Regra: É proibido que uma resposta a um pedido de exclusão contenha detalhe técnico de falha.
 
 #### Scenario: Falha inesperada sem detalhe técnico na resposta
-- **WHEN** o usuário A pede a exclusão da categoria 5 e o banco de dados falha com o texto "Connection refused"
-- **THEN** a resposta tem status HTTP 500 e não contém "Connection refused" nem qualquer outro trecho do texto da exceção
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 5 e o banco de dados falha com o texto "Connection refused"
+- **THEN** nenhum campo da resposta contém "Connection refused" nem qualquer outro trecho do texto da exceção
 
-#### Scenario: Bloqueio sem detalhe técnico na resposta
-- **WHEN** o usuário A pede a exclusão da categoria "Mercado", que possui 3 lançamentos
-- **THEN** a resposta tem status HTTP 409 e contém somente a mensagem de bloqueio, sem texto de exceção
+#### Scenario: Bloqueio traz somente a mensagem de bloqueio
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Mercado", que possui 3 lançamentos
+- **THEN** a mensagem da resposta é exatamente "Não é possível excluir a categoria Mercado: ela possui lançamentos. Exclua ou mova os lançamentos antes." e nenhum campo da resposta contém texto de exceção
 
 ### Requirement: Registro de falha da exclusão
-O sistema SHALL registrar toda falha inesperada da exclusão de categoria com a data e hora, o identificador da categoria, o usuário que pediu a exclusão e o erro completo, para consulta do suporte.
-Regra: É obrigatório que toda falha inesperada da exclusão de categoria gere um registro de falha com a data e hora, o identificador da categoria, o usuário e o erro completo.
+O sistema SHALL gerar, para cada falha inesperada, um registro de falha com a data e hora em UTC, o identificador da categoria, o identificador do usuário que faz o pedido de exclusão e o erro completo.
+Regra: É obrigatório que cada falha inesperada gere um registro de falha com a data e hora em UTC, o identificador da categoria, o identificador do usuário e o erro completo, sem outro corte além da substituição de cada endereço de e-mail por "***".
 
 #### Scenario: Falha inesperada é registrada
-- **WHEN** o usuário A pede a exclusão da categoria 5 às 14:32 de 10/12/2026 e o banco de dados falha com o texto "Connection refused"
-- **THEN** existe um registro de falha com a data e hora 10/12/2026 14:32, a categoria 5, o usuário A e o erro completo contendo "Connection refused"
+- **WHEN** o usuário A, de identificador do usuário 42, faz o pedido de exclusão da categoria 5 às 14:32 UTC de 10/12/2026 e o banco de dados falha com o texto "Connection refused"
+- **THEN** existe um registro de falha com a data e hora em UTC 10/12/2026 14:32 UTC, o identificador da categoria 5, o identificador do usuário 42 e o erro completo contendo "Connection refused"
 
-#### Scenario: Bloqueio não é registrado como falha inesperada
-- **WHEN** o usuário A pede a exclusão da categoria "Mercado", que possui 3 lançamentos
-- **THEN** nenhum registro de falha inesperada é criado para esse pedido
+#### Scenario: Horário local diferente de UTC é registrado em UTC
+- **WHEN** o usuário A, em Brasília, faz o pedido de exclusão da categoria 5 às 11:32 do horário local de 10/12/2026 (14:32 UTC) e o banco de dados falha com o texto "Connection refused"
+- **THEN** o registro de falha tem a data e hora em UTC 10/12/2026 14:32 UTC, e não 11:32
+
+#### Scenario: Bloqueio não gera registro de falha
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Mercado", que possui 3 lançamentos
+- **THEN** nenhum registro de falha é gerado para esse pedido
+
+#### Scenario: Falha de comunicação não exige registro de falha
+- **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste" e o servidor está indisponível
+- **THEN** nenhum registro de falha é exigido para esse pedido
+
+### Requirement: Registro de falha sem dados pessoais
+O sistema SHALL gerar o registro de falha sem nome da categoria e sem valor do lançamento nos campos próprios do registro de falha, identificando o usuário somente pelo identificador do usuário e substituindo por "***" cada endereço de e-mail que aparecer no erro completo, com o restante do texto intacto.
+Regra: É proibido que um registro de falha contenha um endereço de e-mail.
+Regra: É proibido que um campo próprio do registro de falha contenha o nome da categoria ou valor do lançamento.
+
+#### Scenario: Registro de falha identifica o usuário pelo número interno
+- **WHEN** o usuário A, de identificador do usuário 42 e e-mail do usuário "a@exemplo.com", faz o pedido de exclusão da categoria 5, "Teste", e o banco de dados falha com o texto "Connection refused"
+- **THEN** o registro de falha contém o identificador do usuário 42, não contém "a@exemplo.com" e nenhum campo próprio contém "Teste"
+
+#### Scenario: Registro de falha não contém valores de lançamentos
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 7, "Mercado", que possui 3 lançamentos de 50,00, 120,00 e 35,90, e o banco de dados falha com o texto "Connection refused" durante a verificação dos lançamentos
+- **THEN** nenhum campo próprio do registro de falha contém "Mercado", "50,00", "120,00" nem "35,90"
+
+#### Scenario: Texto do erro com nome e valor é mantido
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 7, "Mercado", e o banco de dados falha com o texto "Falha em Mercado, valor 50,00"
+- **THEN** o erro completo do registro de falha é exatamente "Falha em Mercado, valor 50,00"
+
+#### Scenario: E-mail no erro completo é substituído por "***"
+- **WHEN** o usuário A, de identificador do usuário 42 e e-mail do usuário "a@exemplo.com", faz o pedido de exclusão da categoria 5 e o banco de dados falha com o texto "Falha ao consultar dados de ana@exemplo.com: Connection refused"
+- **THEN** o erro completo do registro de falha é exatamente "Falha ao consultar dados de ***: Connection refused"
+
+#### Scenario: Cada e-mail do erro completo é substituído
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 5 e o banco de dados falha com o texto "Conflito entre ana@exemplo.com e bia@exemplo.com"
+- **THEN** o erro completo do registro de falha é exatamente "Conflito entre *** e ***"
+
+#### Scenario: Erro sem e-mail é registrado sem alteração
+- **WHEN** o usuário A faz o pedido de exclusão da categoria 5 e o banco de dados falha com o texto "Connection refused"
+- **THEN** o erro completo do registro de falha é exatamente "Connection refused"
 
 ### Requirement: Pedido repetido de exclusão em andamento
-O sistema SHALL ignorar um novo pedido de exclusão da mesma categoria enquanto um pedido de exclusão dela estiver em andamento, sem gerar segundo pedido nem a mensagem "Categoria não encontrada".
-Regra: É proibido que um segundo pedido de exclusão de uma categoria seja iniciado enquanto um pedido de exclusão dessa categoria estiver em andamento.
+O sistema SHALL fazer um único pedido de exclusão quando o usuário confirma de novo a exclusão da mesma categoria, no mesmo ponto de uso, antes da resposta ao pedido anterior.
+Regra: É proibido que um segundo pedido de exclusão de uma categoria seja feito pelo usuário no mesmo ponto de uso enquanto um pedido de exclusão dessa categoria estiver em andamento nesse ponto de uso.
 
 #### Scenario: Confirmação repetida durante a exclusão
-- **WHEN** o usuário A confirma a exclusão da categoria "Teste", que possui 0 lançamentos, e confirma de novo antes de o primeiro pedido terminar
+- **WHEN** o usuário A confirma a exclusão da categoria "Teste", que possui 0 lançamentos, e confirma de novo, no mesmo ponto de uso, antes da resposta ao primeiro pedido
 - **THEN** apenas um pedido de exclusão é feito, "Teste" é excluída e o usuário A não recebe a mensagem "Categoria não encontrada"
 
 #### Scenario: Novo pedido depois que o anterior terminou
-- **WHEN** a exclusão da categoria "Mercado" foi recusada por bloqueio, o usuário A exclui os 3 lançamentos e pede de novo a exclusão de "Mercado"
-- **THEN** o novo pedido é feito e "Mercado" é excluída
+- **WHEN** o pedido de exclusão da categoria "Mercado" recebeu bloqueio, o usuário A exclui os 3 lançamentos e faz de novo, no mesmo ponto de uso, o pedido de exclusão de "Mercado"
+- **THEN** o novo pedido é feito e resulta em exclusão concluída

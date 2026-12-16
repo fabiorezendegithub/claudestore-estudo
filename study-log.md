@@ -146,6 +146,62 @@
 - [x] Os requisitos de qualidade têm medida.
 - [x] Há casos negativos e de limite.
 
+## D4 — Revisão da especificação e Gate 1 (papel de PO)
+
+**Revisão em contexto separado:**
+- Revisor crítico (Opus): 1 bloqueador, 13 relevantes, 4 melhorias.
+- Revisor de segurança (Sonnet): 0 bloqueadores, 2 relevantes, 2 melhorias.
+
+**Decisões do PO (registradas aqui, não tomadas pelo agente):**
+1. "Falha inesperada" e "falha de comunicação" passam a ser termos separados. Falha inesperada: o pedido é processado pela API e falha (HTTP 500, registro de falha, mensagem genérica). Falha de comunicação: o pedido não é processado (servidor indisponível, sem conexão, sessão expirada), só a mensagem genérica, sem registro e sem status exigido. As mensagens ao usuário não mudam.
+2. O bloqueio considera só os lançamentos do dono da categoria. Não há dados antigos com lançamento em categoria de outro usuário, e a validação do D1 impede novos. Hipótese aceita (H6).
+3. O registro de falha identifica o usuário pelo identificador numérico interno (exemplo: 42), nunca pelo e-mail. Não contém e-mail; nome da categoria e valores de lançamentos não entram nos campos próprios (ver decisão 6). Campos: data e hora (UTC), identificador da categoria, identificador do usuário, erro completo.
+4. O registro de falha não é apagado por enquanto, sem prazo. Hipótese aceita (H7).
+5. Pedido repetido: vale só para o mesmo ponto de uso. Outra aba ou outro aparelho não é exigido.
+6. O erro completo é gravado inteiro no registro de falha, com todo e-mail que aparecer no texto substituído por "***" (exemplo: "ana@exemplo.com" vira "***", e o restante fica intacto). A proibição de nome da categoria e valores vale só para os campos próprios do registro, não para o texto do erro completo.
+7. A Regra de "Exclusão de categoria sem lançamentos" ressalva a falha inesperada e o lançamento registrado durante o pedido (ajuste de redação).
+8. Aceitos como estão os requisitos cuja frase SHALL tem duas ações ligadas (ex.: recusar e manter a categoria; informar e retirar da lista), por serem lados do mesmo comportamento.
+
+**Achados e resoluções:**
+- Separação entre falha inesperada e falha de comunicação: aplicada (decisão 1). Termos novos no vocabulário e dois requisitos de mensagem genérica.
+- Requisitos com dois comportamentos: separados. "Somente o dono" ficou à parte de "Resposta idêntica"; "sem confirmação adicional" saiu do SHALL (continua no fora do escopo). Cenário duplicado retirado.
+- Status da resposta: requisito próprio (200, 409, 400, 500).
+- Anúncio: o requisito usa só os resultados definidos, e a proibição ficou na Regra.
+- Corrida: cenário declarativo, com os dois finais aceitos, sem fixar a mensagem da criação de lançamento. "Sem alteração" saiu do requisito de preservação.
+- Cenários novos: depósito de 1.500,00 com recebimento futuro bloqueia; bloqueio não mostra a mensagem genérica; mensagem da resposta no bloqueio é exatamente a de bloqueio, sem texto de exceção; pedido sem autenticação é recusado sem alterar dados.
+- SBVR: "É proibido que" nas regras operativas, quantificador "cada", termos definidos, regra duplicada retirada, uma regra por linha.
+- Registro de falha sem dados pessoais: requisito próprio (decisão 3).
+- Segurança, bloqueio por lançamento de qualquer usuário: **recusado pelo PO** (decisão 2).
+- **Não aplicado:** resposta para identificador malformado na rota. É melhoria e ficou fora do escopo.
+- **Em aberto:** base legal (LGPD) para guardar o identificador do usuário no registro de falha. Fica para o encarregado de dados confirmar (H8).
+
+**Produzido:**
+- Revisados `proposal.md`, o delta de especificação (15 requisitos) e `docs/vocabulario.md`.
+- Criado `design.md` só com `## Context` e as hipóteses aceitas (H1, H4, H6, H7, H8). Sem decisões de arquitetura (D6).
+- `openspec validate impedir-exclusao-categoria-com-lancamentos --strict` passou sem erros nem avisos.
+
+**Checklist do Gate 1:**
+- [x] O Why descreve o problema sem a solução.
+- [x] O fora do escopo está escrito.
+- [x] Cada capacidade tem delta.
+- [x] Cada requisito usa SHALL e descreve um comportamento (aceito pelo PO como está).
+- [x] Cada regra tem linha "Regra:" em SBVR, com termos do vocabulário.
+- [x] Cada requisito de desempenho tem meta numérica (não se aplica: não há requisito de desempenho).
+- [x] Cada requisito tem cenário de sucesso e cenário de erro ou de limite.
+- [x] Os cenários usam valores concretos.
+- [x] Os termos são iguais aos da especificação vigente (não se aplica: ainda não há especificação vigente).
+- [x] Permissão e dados pessoais estão explícitos.
+- [x] `openspec validate --strict` passa sem erros.
+
+Gate 1 aprovado no papel de PO em 16/12/2026.
+
+## Antes de avançar (D4) — conferir você mesmo
+
+- [x] Houve revisão em contexto separado.
+- [x] A validação estrita passa.
+- [x] A aprovação está registrada no papel de PO.
+- [x] Azure DevOps: não se aplica (não se aplica: sem ligação).
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
@@ -153,3 +209,4 @@
 | 15/12/2026 · D1 | Desenvolvedor | Finalizada: Fundamentos do guia, OpenSpec README e Concepts, visão geral e boas práticas do Claude Code. | Rodada 1 (pedido informal) e rodada 2 (`/openspec-propose` + `/openspec-apply-change`) da mudança "validar categoria da transação". Evidência: mudança `openspec/changes/validar-categoria-transacao/`, commit `85d0183`, seções "D1" deste diário. | Rodadas feitas na mesma sessão, com contexto prévio do repositório. Suposição incorreta evitada: 404 no corpo contra HTTP 400 real, e edição fora do escopo. Módulo finalizado pelo desenvolvedor em 15/12/2026, com o checklist marcado. Sem testes no projeto (D9). Próxima ação: D2. |
 | 15/12/2026 · D2 | PO | Finalizada: Mapeamento por exemplos e Fluxos comuns do Claude Code. | Entrevista socrática, `/openspec-explore`, mapa de impacto, hipóteses e mapa de exemplos em `estudo/d2/`. | Entrevista conduzida na mesma sessão do agente, com o desenvolvedor respondendo como PO. Principal achado: a tela diz "excluída" mesmo se a exclusão falhar. 5 perguntas abertas para o D3. Módulo finalizado pelo desenvolvedor em 15/12/2026, com o checklist marcado. Próxima ação: D3. |
 | 16/12/2026 · D3 | Desenvolvedor e PO | Finalizada: requisitos e cenários, Anexo A, Anexo B (etapa 2), OpenSpec Commands e referência Gherkin. | Mudança `openspec/changes/impedir-exclusao-categoria-com-lancamentos/` (proposal e delta com 10 requisitos, validada) e `docs/vocabulario.md`. Evidência: pasta da mudança e seção "D3" deste diário. | Pendentes: `design.md` e `tasks.md` (D6 e D7). Não há decisões do PO em aberto. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D4. |
+| 16/12/2026 · D4 | PO | Finalizada: checklist do Gate 1, prompts SBVR-4 e SEG-1, subagentes no Claude Code e como escrever Gherkin melhor. | Revisão da mudança `impedir-exclusao-categoria-com-lancamentos` em contexto separado (revisor crítico e de segurança), decisões do PO aplicadas, `design.md` só com Context. Evidência: pasta da mudança, `docs/vocabulario.md` e seção "D4" deste diário. | Gate 1 aprovado no papel de PO em 16/12/2026. Base legal do registro de falha (H8) segue em aberto para o encarregado de dados. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D5. |
