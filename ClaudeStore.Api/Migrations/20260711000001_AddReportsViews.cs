@@ -1,9 +1,13 @@
+using ClaudeStore.Api.Data;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace ClaudeStore.Api.Migrations
 {
+    [DbContext(typeof(AppDbContext))]
+    [Migration("20260711000001_AddReportsViews")]
     public partial class AddReportsViews : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
