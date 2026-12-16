@@ -142,9 +142,9 @@
 
 ## Antes de avançar (D3) — conferir você mesmo
 
-- [ ] Cada requisito é verificável por teste ou inspeção objetiva.
-- [ ] Os requisitos de qualidade têm medida.
-- [ ] Há casos negativos e de limite.
+- [x] Cada requisito é verificável por teste ou inspeção objetiva.
+- [x] Os requisitos de qualidade têm medida.
+- [x] Há casos negativos e de limite.
 
 ## Módulos
 
@@ -152,4 +152,4 @@
 |---|---|---|---|---|
 | 15/12/2026 · D1 | Desenvolvedor | Finalizada: Fundamentos do guia, OpenSpec README e Concepts, visão geral e boas práticas do Claude Code. | Rodada 1 (pedido informal) e rodada 2 (`/openspec-propose` + `/openspec-apply-change`) da mudança "validar categoria da transação". Evidência: mudança `openspec/changes/validar-categoria-transacao/`, commit `85d0183`, seções "D1" deste diário. | Rodadas feitas na mesma sessão, com contexto prévio do repositório. Suposição incorreta evitada: 404 no corpo contra HTTP 400 real, e edição fora do escopo. Módulo finalizado pelo desenvolvedor em 15/12/2026, com o checklist marcado. Sem testes no projeto (D9). Próxima ação: D2. |
 | 15/12/2026 · D2 | PO | Finalizada: Mapeamento por exemplos e Fluxos comuns do Claude Code. | Entrevista socrática, `/openspec-explore`, mapa de impacto, hipóteses e mapa de exemplos em `estudo/d2/`. | Entrevista conduzida na mesma sessão do agente, com o desenvolvedor respondendo como PO. Principal achado: a tela diz "excluída" mesmo se a exclusão falhar. 5 perguntas abertas para o D3. Módulo finalizado pelo desenvolvedor em 15/12/2026, com o checklist marcado. Próxima ação: D3. |
-| 16/12/2026 · D3 | Desenvolvedor e PO | Em andamento: Proposta e especificação funcional. | Mudança `openspec/changes/impedir-exclusao-categoria-com-lancamentos/` (proposal e delta com 10 requisitos, validada) e `docs/vocabulario.md`. Evidência: pasta da mudança e seção "D3" deste diário. | Pendentes: `design.md` e `tasks.md` (D6 e D7). Não há decisões do PO em aberto. Checklist do D3 ainda desmarcado. Próxima ação: conferir o checklist do D3 e então concluí-lo. |
+| 16/12/2026 · D3 | Desenvolvedor e PO | Finalizada: requisitos e cenários, Anexo A, Anexo B (etapa 2), OpenSpec Commands e referência Gherkin. | Mudança `openspec/changes/impedir-exclusao-categoria-com-lancamentos/` (proposal e delta com 10 requisitos, validada) e `docs/vocabulario.md`. Evidência: pasta da mudança e seção "D3" deste diário. | Pendentes: `design.md` e `tasks.md` (D6 e D7). Não há decisões do PO em aberto. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D4. |
