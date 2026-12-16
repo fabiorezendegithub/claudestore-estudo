@@ -19,6 +19,7 @@ ClaudeStore/
 │   └── Enums/              # Enums de domínio (ETransactionType)
 ├── ClaudeStore.Api/        # Web API (ASP.NET Core)
 ├── ClaudeStore.Web/        # Frontend (Blazor WASM)
+├── ClaudeStore.Tests/      # Testes unitários (xUnit e Moq)
 └── docker-compose.yml
 ```
 
@@ -26,6 +27,12 @@ ClaudeStore/
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Docker](https://docs.docker.com/get-docker/)
+
+## Testes
+
+```bash
+dotnet test
+```
 
 ## Como Rodar (Docker)
 

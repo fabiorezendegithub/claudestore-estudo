@@ -1,2 +1,6 @@
 <Solution>
+  <Project Path="ClaudeStore.Api/ClaudeStore.Api.csproj" />
+  <Project Path="ClaudeStore.Core/ClaudeStore.Core.csproj" />
+  <Project Path="ClaudeStore.Tests/ClaudeStore.Tests.csproj" />
+  <Project Path="ClaudeStore.Web/ClaudeStore.Web.csproj" />
 </Solution>

@@ -8,7 +8,7 @@
 - **Mudança escolhida (D2 em diante):** excluir categoria. Hoje a exclusão apaga em cascata todas as transações da categoria, sem aviso. A decisão de produto (bloquear, avisar ou outra) fica para a descoberta do D2.
 - **Mudança usada só no D1:** validar a categoria ao criar ou editar uma transação (commit `85d0183`). Ficou de exercício, e a demanda do restante da trilha é a de excluir categoria.
 - **Ferramentas:** OpenSpec 2.4.1 (o guia usa a 2.3.0), perfil expandido, Claude Code.
-- **Pendência conhecida:** não há projeto de testes no repositório. Será criado ao longo da trilha (D9).
+- **Testes:** o projeto `ClaudeStore.Tests` (xUnit e Moq) foi criado antes do D5, com um único teste que só prova que o `dotnet test` funciona. Os testes de verdade ficam para o D8 (caracterização) e o D9.
 - **Pendência conhecida:** dois pacotes com vulnerabilidade apontada no build (`Microsoft.Extensions.Validation`, alta; `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, moderada). Material para o D12.
 
 ## D1 — Rodada 1 (pedido informal)

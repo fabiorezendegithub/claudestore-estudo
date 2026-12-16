@@ -12,7 +12,7 @@ dotnet restore        # Restaura os pacotes NuGet
 
 ## Arquitetura
 
-Esta é uma solução **.NET 10** com dois projetos, ambos com target `net10.0`. O arquivo de solução é `ClaudeStore.slnx` (novo formato XML de solução).
+Esta é uma solução **.NET 10** com quatro projetos, todos com target `net10.0`. O arquivo de solução é `ClaudeStore.slnx` (novo formato XML de solução).
 
 **Projetos:**
 
@@ -20,8 +20,10 @@ Esta é uma solução **.NET 10** com dois projetos, ambos com target `net10.0`.
   - `Models/` — entidades de domínio (`Category`, `Transaction`) — ver regras em `ClaudeStore.Core/Models/CLAUDE.md`
   - `Enums/` — enums de domínio (ex: `ETransactionType`)
 - `ClaudeStore.Api/` — projeto Web API (ASP.NET Core Minimal API)
+- `ClaudeStore.Web/` — frontend (Blazor WebAssembly)
+- `ClaudeStore.Tests/` — testes unitários (xUnit e Moq; asserções com o `Assert` do xUnit, sem FluentAssertions)
 
-Ambos os projetos utilizam nullable reference types e implicit usings. Ainda não há dependências NuGet externas.
+Todos os projetos utilizam nullable reference types e implicit usings.
 
 ## Regra de Enum
 
