@@ -67,3 +67,22 @@ Uma mudança só está **finalizada** quando:
 - `openspec validate <mudança> --strict` passa, se houver mudança OpenSpec;
 - a documentação afetada está atualizada;
 - o diff não tem segredo (senha, token ou connection string real).
+
+## Proibições e confirmações
+
+Os comandos proibidos também estão bloqueados em `.claude/settings.json`. O bloqueio compara o texto do comando e não cobre toda variação: a proibição vale mesmo quando ele não atua.
+
+**Proibido**
+
+- Gravar senha, token ou connection string real em arquivo versionado, commit, log ou resposta (o repositório é público).
+- Ler ou exibir o `user-secrets` e arquivos `.env` (o `.env.example` pode).
+- Apagar os dados do banco (`docker compose down -v`, `docker volume rm`, scripts `drop-database`).
+- `git push --force`, `git reset --hard` e apagar branch.
+- Enviar qualquer coisa ao repositório original `ClaudeStore` (`upstream`).
+
+**Só com confirmação do usuário**
+
+- Commit, merge e push.
+- Instalar programas ou pacotes novos.
+- Criar ou alterar migrations.
+- Alterar `docker-compose.yml`, Dockerfiles ou `.claude/settings.json`.
