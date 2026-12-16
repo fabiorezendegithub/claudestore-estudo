@@ -202,6 +202,34 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 - [x] A aprovação está registrada no papel de PO.
 - [x] Azure DevOps: não se aplica (não se aplica: sem ligação).
 
+## D5 — Contexto persistente do projeto
+
+**Produzido:**
+- Mapa de comandos verificados: `estudo/d5/01-mapa-de-comandos.md`.
+- `CLAUDE.md` reescrito.
+- `openspec/config.yaml` com `context` e `rules`.
+- Proibições e confirmações no `CLAUDE.md`; bloqueios em `.claude/settings.json`.
+- Proposta de teste descartável em `estudo/d5/proposta-de-teste/` e conferência das regras em `estudo/d5/02-conferencia-das-regras.md`.
+
+**Verificação em sessão nova:** a sessão nova resumiu as instruções, compilou a solução e passou o teste. A execução da aplicação foi comprovada pelo Docker na sessão principal.
+
+**Extras (fora do roteiro do módulo):**
+- Projeto `ClaudeStore.Tests` (xUnit e Moq) e só o `ClaudeStore.slnx`.
+- Docker Desktop instalado e aplicação rodando com `docker compose`.
+- Corrigida a migration das views dos gráficos (faltavam `[DbContext]` e `[Migration]`).
+
+**Pendências:**
+- `dotnet format --verify-no-changes` falha em Api, Core e Web.
+- Os handlers devolvem o texto do erro interno ao usuário (material para o D12, apontado por subagente e não conferido).
+- A checagem de saúde do container Web falha, embora o site funcione.
+
+## Antes de avançar (D5) — conferir você mesmo
+
+- [x] O `CLAUDE.md` é curto, específico e versionado.
+- [x] Uma sessão nova executa e testa. (Ressalva: a sessão nova compilou e testou; a execução foi comprovada pelo Docker na sessão principal.)
+- [x] As regras do `config.yaml` aparecem nos artefatos. (Ressalvas: as linhas "Regra:" da mudança de teste usam termos fora do vocabulário; desempenho não se aplica; os artefatos foram gerados por agente que leu as regras.)
+- [x] Há proibição explícita de segredos e de operações destrutivas. (Ressalva: os bloqueios não foram testados.)
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
@@ -210,3 +238,4 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 | 15/12/2026 · D2 | PO | Finalizada: Mapeamento por exemplos e Fluxos comuns do Claude Code. | Entrevista socrática, `/openspec-explore`, mapa de impacto, hipóteses e mapa de exemplos em `estudo/d2/`. | Entrevista conduzida na mesma sessão do agente, com o desenvolvedor respondendo como PO. Principal achado: a tela diz "excluída" mesmo se a exclusão falhar. 5 perguntas abertas para o D3. Módulo finalizado pelo desenvolvedor em 15/12/2026, com o checklist marcado. Próxima ação: D3. |
 | 16/12/2026 · D3 | Desenvolvedor e PO | Finalizada: requisitos e cenários, Anexo A, Anexo B (etapa 2), OpenSpec Commands e referência Gherkin. | Mudança `openspec/changes/impedir-exclusao-categoria-com-lancamentos/` (proposal e delta com 10 requisitos, validada) e `docs/vocabulario.md`. Evidência: pasta da mudança e seção "D3" deste diário. | Pendentes: `design.md` e `tasks.md` (D6 e D7). Não há decisões do PO em aberto. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D4. |
 | 16/12/2026 · D4 | PO | Finalizada: checklist do Gate 1, prompts SBVR-4 e SEG-1, subagentes no Claude Code e como escrever Gherkin melhor. | Revisão da mudança `impedir-exclusao-categoria-com-lancamentos` em contexto separado (revisor crítico e de segurança), decisões do PO aplicadas, `design.md` só com Context. Evidência: pasta da mudança, `docs/vocabulario.md` e seção "D4" deste diário. | Gate 1 aprovado no papel de PO em 16/12/2026. Base legal do registro de falha (H8) segue em aberto para o encarregado de dados. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D5. |
+| 16/12/2026 · D5 | Desenvolvedor | A confirmar pelo desenvolvedor: Memória e CLAUDE.md e Configurações do Claude Code. | Mapa de comandos verificados (`estudo/d5/01-mapa-de-comandos.md`), `CLAUDE.md` reescrito, `openspec/config.yaml` com `context` e `rules`, bloqueios em `.claude/settings.json`, proposta de teste e conferência das regras em `estudo/d5/`. Evidência: seção "D5" deste diário. | Sessão nova compilou e testou; execução comprovada pelo Docker na sessão principal. Pendências: `dotnet format` falha em Api, Core e Web; handlers devolvem erro interno ao usuário (D12); checagem de saúde do Web falha. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D6. |
