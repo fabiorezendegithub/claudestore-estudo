@@ -38,7 +38,7 @@ Hipóteses aceitas conscientemente:
 - Tratar o erro técnico ao criar lançamento na corrida (ver Risks).
 - Tratar sessão expirada com redirecionamento ao login.
 - Destino durável do registro de falha (H7).
-- Testes automáticos com PostgreSQL real e testes Playwright nesta mudança (ver Estratégia de testes).
+- Testes automáticos com PostgreSQL real (Testcontainers ou equivalente) nesta mudança (ver decisão F).
 
 ## Decisions
 
@@ -91,9 +91,16 @@ Hipóteses aceitas conscientemente:
 - **Atributo de qualidade que pesou:** segurança e LGPD (todo texto passa pela máscara) e testabilidade (handler testado com Moq da interface; máscara com xUnit puro).
 - **Condição de revisão:** se H7 exigir destino durável (arquivo ou serviço externo; basta trocar a implementação), se H8 for respondida de forma que impeça guardar o identificador, ou se outro handler precisar registrar falha (ADR 0001).
 
-### F. Consulta `AnyAsync`, sem pacote novo e banco verificado por roteiro manual (F1)
+### F. Consulta `AnyAsync`, testes de unidade sem pacote novo, banco por roteiro manual e interface com Playwright (F1 e complemento)
 
-- **Decisão:** a checagem é `AnyAsync` em `Transaction` com `CategoryId == id && UserId == request.UserId` (existência, não contagem). Nenhum pacote novo. Testes automáticos com xUnit e Moq para o que não depende de banco (ver Estratégia de testes), com `ProjectReference` de `ClaudeStore.Tests` para `ClaudeStore.Web` (referência de projeto, não pacote). Bloqueio, preservação e corrida contra o banco ficam num roteiro manual contra o PostgreSQL do Docker, com evidência em `estudo/`.
+- **Decisão:** a checagem é `AnyAsync` em `Transaction` com `CategoryId == id && UserId == request.UserId` (existência, não contagem). Em `ClaudeStore.Tests`, nenhum pacote novo: testes automáticos com xUnit e Moq para o que não depende de banco (ver Estratégia de testes), com `ProjectReference` para `ClaudeStore.Web` (referência de projeto, não pacote). Bloqueio, preservação e corrida contra o banco ficam num roteiro manual contra o PostgreSQL do Docker, com evidência em `estudo/`.
+- **Complemento, Playwright (decisão do PO, 17/12/2026):** os testes de interface **entram nesta mudança** (regra do `config.yaml`: um teste Playwright por cenário observável na interface). Usa-se Playwright para .NET (pacote `Microsoft.Playwright`, mais o download dos navegadores) em um projeto separado `ClaudeStore.E2E` (xUnit), que roda contra a aplicação no Docker (`docker compose`) e **não** entra no `dotnet test` padrão (a definição de finalizado não muda, mas esses testes são executados antes de finalizar a mudança).
+  - **Confirmação obrigatória do usuário:** o pacote novo (`Microsoft.Playwright`) e a instalação dos navegadores exigem confirmação (`CLAUDE.md`, "Instalar programas ou pacotes novos"). Nada disso foi instalado nem verificado até aqui; o funcionamento do Playwright nesta máquina é **não verificado**.
+  - **Cenários observáveis na interface (um teste cada, com o nome do cenário no título):** "Bloqueio informa a mensagem de bloqueio", "Bloqueio não mostra a mensagem genérica de falha", "Bloqueio não é anunciado como exclusão", "Exclusão concluída é anunciada", "Exclusão concluída não mostra a mensagem de bloqueio", "Categoria esvaziada passa a poder ser excluída" (via tela), "Categoria vazia é excluída" (via tela), "Servidor indisponível mostra a mensagem genérica" (API parada), "Falha inesperada mostra somente a mensagem genérica" (se reproduzível com o banco parado), "Falha de comunicação não é anunciada como exclusão", "Confirmação repetida durante a exclusão" e "Novo pedido depois que o anterior terminou". Cenários de sessão expirada e de "sem conexão" só entram se forem reproduzíveis no navegador; senão ficam em unidade ou roteiro manual.
+  - **Cenários NÃO observáveis na interface (ficam em unidade ou roteiro manual):** status HTTP (200, 409, 400, 500), recusa de pedido sem autenticação, resposta idêntica, ausência de detalhe técnico na resposta, registro de falha e máscara de e-mail (log), preservação dos lançamentos e FK `Restrict` (banco), e a corrida.
+  - **Dados de teste:** a conta de teste e os dados (categorias e lançamentos) são criados pelo próprio teste no banco local do Docker, com valores gerados em tempo de execução; nenhum segredo vai para o repositório.
+  - **Riscos:** os navegadores baixam centenas de MB; os testes criam conta e dados de teste no banco local; dependem do Docker no ar; são mais lentos que os de unidade e, por isso, ficam fora do `dotnet test` padrão.
+  - **Condição de revisão do complemento:** se os testes E2E se mostrarem instáveis ou lentos demais para rodar antes de cada finalização, ou se a decisão sobre pacote ou instalação de navegadores for negada; reavaliar no D9 (inclusive incluir o E2E no CI).
 - **Alternativa descartada:** F2 (testes de integração com PostgreSQL real via Testcontainers ou equivalente). Exige pacote novo, Docker obrigatório para `dotnet test` e mudança na definição de finalizado. Reavaliar no D9. InMemory também descartado: não aplica FK nem reproduz a corrida.
 - **Requisitos atendidos:** "Bloqueio da exclusão de categoria com lançamentos" (filtro pelo dono, H6), "Exclusão de categoria sem lançamentos"; e, como verificação, todos os requisitos (automática ou manual, ver tabela abaixo).
 - **Atributo de qualidade que pesou:** manutenibilidade (sem pacote novo e sem mudar a definição de finalizado), aceitando menor testabilidade do núcleo da regra.
@@ -110,9 +117,9 @@ Hipóteses aceitas conscientemente:
 | Unidade (com referência ao Web) | `Web CategoryHandler.DeleteAsync` | "Status da resposta da exclusão" (cliente), "Mensagem genérica na falha de comunicação" | `HttpMessageHandler` simulado: 200, 409, 400, 500, 401, sem conexão, corpo ilegível |
 | Unidade (com referência ao Web) | `ListCategoriesPage.OnDeleteAsync` | "Anúncio de exclusão somente quando ela ocorreu", "Mensagem de bloqueio com motivo e orientação", "Mensagem genérica na falha inesperada", "Mensagem genérica na falha de comunicação", "Pedido repetido de exclusão em andamento" | Moq de `ICategoryHandler`, `ISnackbar` e `IDialogService` |
 | Integração (roteiro manual contra o PostgreSQL do Docker, evidência em `estudo/`) | Handler da Api com banco real: bloqueio, exclusão sem lançamentos, dono, resposta idêntica, FK `Restrict`, corrida (duas sessões), falha inesperada com registro real, pedido sem autenticação | "Bloqueio da exclusão de categoria com lançamentos", "Exclusão de categoria sem lançamentos", "Preservação dos lançamentos na exclusão de categoria", "Somente o dono exclui a categoria", "Resposta idêntica para categoria inexistente e de outro usuário", "Recusa de pedido sem autenticação", "Registro de falha da exclusão" | Swagger ou `curl` e consulta SQL antes e depois |
-| Interface (roteiro manual no navegador, evidência em `estudo/`) | Mensagens na tela, lista, botão desabilitado, falha de comunicação (API parada) | os requisitos de mensagem, anúncio e pedido repetido | Web em `http://localhost:5000` |
+| Interface (Playwright para .NET, projeto `ClaudeStore.E2E`, fora do `dotnet test` padrão; evidência e trace em `estudo/`) | Mensagem de bloqueio, anúncio só quando a exclusão ocorreu, mensagem genérica com a API parada, pedido repetido, exclusão sem lançamentos | os cenários observáveis na interface listados na decisão F | Web em `http://localhost:5000` e API em `http://localhost:5500` pelo `docker compose` |
 
-- **Playwright:** não se aplica nesta mudança. A regra do `config.yaml` pede um teste Playwright por cenário observável na interface, mas o Playwright é pacote novo, e a decisão F1 é não adicionar pacote (instalar pacote também exige confirmação, pelo `CLAUDE.md`). Os cenários de interface ficam cobertos pelos testes de unidade de `OnDeleteAsync` e pelo roteiro manual de interface. **Desvio consciente da regra**, a confirmar com o PO e a reavaliar no D9.
+- **Playwright:** entra nesta mudança, por decisão do PO (ver decisão F, complemento). Os testes de unidade de `OnDeleteAsync` seguem valendo (rápidos, em `dotnet test`); os E2E cobrem a mesma regra pela tela real. O roteiro manual de interface deixa de ser a cobertura principal e fica só para o que o Playwright não reproduzir. Criar o projeto, instalar o pacote e baixar os navegadores exige confirmação do usuário.
 - **Teste de carga:** não se aplica. Não há requisito de desempenho com meta numérica (H1 aceita o tempo atual sem meta).
 
 ### Trechos legados sem testes
@@ -140,6 +147,7 @@ Precisam de teste de caracterização (que descreve o comportamento atual) **ant
 - **Status futuro:** um status novo que a API passe a usar cai, no Web, como falha de comunicação (nunca anuncia exclusão falsa).
 - **Sessão expirada:** com 401 ou redirecionamento, o Web mostra só a mensagem genérica (**não verificado** qual dos dois a API devolve).
 - **Trade-off de F1:** o núcleo da regra (bloqueio e preservação no banco) não tem teste automático; depende do roteiro manual.
+- **Playwright (E2E):** navegadores com centenas de MB; conta e dados de teste criados no banco local; dependência do Docker no ar; testes mais lentos e potencialmente instáveis. Nada disso foi verificado nesta máquina.
 
 ## Migration Plan
 
@@ -160,4 +168,4 @@ Precisam de teste de caracterização (que descreve o comportamento atual) **ant
 
 - **H8:** base legal (LGPD) para guardar o identificador do usuário no registro de falha. Responsável: encarregado de dados.
 - **H7:** destino durável e prazo de guarda do registro de falha.
-- **Playwright:** o PO aceita o desvio da regra do `config.yaml` (cenários de interface cobertos por testes de unidade e roteiro manual) até o D9?
+- **Playwright:** o usuário confirma o pacote `Microsoft.Playwright`, a instalação dos navegadores e a criação do projeto `ClaudeStore.E2E`? (exigido pelo `CLAUDE.md` antes de executar)
