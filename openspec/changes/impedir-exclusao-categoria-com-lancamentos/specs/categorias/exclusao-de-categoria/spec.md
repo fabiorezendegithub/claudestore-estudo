@@ -241,19 +241,19 @@ Regra: É proibido que um campo próprio do registro de falha contenha o nome da
 
 #### Scenario: Texto do erro com nome e valor é mantido
 - **WHEN** o usuário A faz o pedido de exclusão da categoria 7, "Mercado", e o banco de dados falha com o texto "Falha em Mercado, valor 50,00"
-- **THEN** o erro completo do registro de falha é exatamente "Falha em Mercado, valor 50,00"
+- **THEN** o erro completo do registro de falha contém, sem alteração, o texto "Falha em Mercado, valor 50,00", junto com as mensagens das exceções internas e o rastreamento de pilha da falha
 
 #### Scenario: E-mail no erro completo é substituído por "***"
 - **WHEN** o usuário A, de identificador do usuário 42 e e-mail do usuário "a@exemplo.com", faz o pedido de exclusão da categoria 5 e o banco de dados falha com o texto "Falha ao consultar dados de ana@exemplo.com: Connection refused"
-- **THEN** o erro completo do registro de falha é exatamente "Falha ao consultar dados de ***: Connection refused"
+- **THEN** o erro completo do registro de falha contém o texto "Falha ao consultar dados de ***: Connection refused", junto com as mensagens das exceções internas e o rastreamento de pilha da falha, e não contém "ana@exemplo.com" em nenhum trecho
 
 #### Scenario: Cada e-mail do erro completo é substituído
 - **WHEN** o usuário A faz o pedido de exclusão da categoria 5 e o banco de dados falha com o texto "Conflito entre ana@exemplo.com e bia@exemplo.com"
-- **THEN** o erro completo do registro de falha é exatamente "Conflito entre *** e ***"
+- **THEN** o erro completo do registro de falha contém o texto "Conflito entre *** e ***", junto com as mensagens das exceções internas e o rastreamento de pilha da falha, e não contém "ana@exemplo.com" nem "bia@exemplo.com" em nenhum trecho
 
 #### Scenario: Erro sem e-mail é registrado sem alteração
 - **WHEN** o usuário A faz o pedido de exclusão da categoria 5 e o banco de dados falha com o texto "Connection refused"
-- **THEN** o erro completo do registro de falha é exatamente "Connection refused"
+- **THEN** o erro completo do registro de falha contém, sem alteração, o texto "Connection refused", junto com as mensagens das exceções internas e o rastreamento de pilha da falha, e nenhum trecho dele é substituído por "***"
 
 ### Requirement: Pedido repetido de exclusão em andamento
 O sistema SHALL fazer um único pedido de exclusão quando o usuário confirma de novo a exclusão da mesma categoria, no mesmo ponto de uso, antes da resposta ao pedido anterior.

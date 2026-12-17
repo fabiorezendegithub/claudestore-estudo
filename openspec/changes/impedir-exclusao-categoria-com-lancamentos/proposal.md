@@ -62,7 +62,7 @@ Evidências (levantadas no D2 e conferidas no código):
 - **Permissão:** só o dono exclui a sua categoria. Categoria inexistente e categoria de outro usuário têm resposta idêntica, sem revelar que a categoria existe. Pedido sem autenticação é recusado.
 - **Dados pessoais:** o registro de falha identifica o usuário só pelo identificador numérico interno. Não guarda endereço de e-mail (no erro completo, cada um é substituído por "***"). Os campos próprios não guardam nome da categoria nem valores de lançamentos. A resposta não traz detalhe técnico.
 - **Dependências:** nenhum pacote novo previsto.
-- **Testes:** o projeto não tem projeto de teste. Os cenários ficam escritos para automação no D9.
+- **Testes:** o projeto `ClaudeStore.Tests` (xUnit e Moq) existe, mas só tem um teste. A estratégia por nível está no `design.md`; a automação dos cenários continua no D9.
 - **H1, desempenho (não medido):** o PO considera aceitável o tempo de resposta atual. A checagem de lançamentos acrescenta uma consulta por exclusão. Não há meta de tempo nesta mudança.
 - **H4, corrida:** um lançamento criado ao mesmo tempo que a exclusão não pode ser apagado (invariante da especificação). Como garantir isso é decisão do D6.
 - **H6, lançamentos de outro usuário (hipótese aceita pelo PO):** o bloqueio considera só os lançamentos do dono da categoria. O PO confirmou que não há dados antigos com lançamento em categoria de outro usuário, e a validação do D1 impede novos casos.
