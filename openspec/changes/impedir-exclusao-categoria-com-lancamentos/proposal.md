@@ -8,7 +8,7 @@ Evidências (levantadas no D2 e conferidas no código):
 
 - A ligação entre lançamento e categoria apaga em cascata no banco. Isso vale para a migração já aplicada (`20260630061332_InitialPostgres`), e não só para o mapeamento.
 - A tela de categorias ignora o resultado da exclusão e sempre anuncia "Categoria {nome} excluída", mesmo quando a exclusão falha (`ListCategories.razor.cs`, `OnDeleteAsync`).
-- Em falha, a API devolve o texto da exceção na mensagem ("Não foi possível remover a categoria: {ex.Message}"), e a tela mostra ao usuário o texto técnico da exceção. Para suporte, hoje não existe registro do erro.
+- Em falha, a API devolve o texto da exceção na mensagem ("Não foi possível remover a categoria: {ex.Message}"). A tela não mostra esse texto, porque descarta o resultado; ela só mostra ao usuário o texto técnico (`ex.Message`) quando o próprio cliente lança exceção (por exemplo, sem conexão com a API). Para suporte, hoje não existe registro do erro.
 
 ## What Changes
 
@@ -58,13 +58,13 @@ Evidências (levantadas no D2 e conferidas no código):
 - **Web:** `ClaudeStore.Web/Pages/Categories/ListCategories.razor.cs` (`OnDeleteAsync`) precisa considerar o resultado da exclusão. `ClaudeStore.Web/Handlers/CategoryHandler.cs` lê o corpo da resposta mesmo em erro.
 - **Observação técnica (sem virar requisito):** `ClaudeStore.Core/Responses/Response.cs` perde o `Code` na desserialização. O construtor usado pelo JSON fixa o código padrão e `Code` não tem setter. Por isso, no cliente, `IsSuccess` é sempre verdadeiro. Isso afeta como a tela distingue sucesso, bloqueio e falha. A forma de resolver fica para o D6.
 - **Observação técnica (sem virar requisito):** o endpoint identifica o usuário por `user.Identity?.Name`, que é o e-mail, e é isso que as categorias e os lançamentos guardam como dono. O registro de falha exige o identificador numérico interno do usuário. Como obtê-lo é decisão do D6.
-- **Registro de erro:** a API não usa `ILogger` hoje. O registro pedido é uma capacidade nova no projeto.
+- **Registro de erro:** nenhum handler da API usa `ILogger` hoje; o único log é o `LogWarning` de `Program.cs`, no laço de nova tentativa da migração na inicialização. O registro de falha pedido é uma capacidade nova no projeto.
 - **Permissão:** só o dono exclui a sua categoria. Categoria inexistente e categoria de outro usuário têm resposta idêntica, sem revelar que a categoria existe. Pedido sem autenticação é recusado.
 - **Dados pessoais:** o registro de falha identifica o usuário só pelo identificador numérico interno. Não guarda endereço de e-mail (no erro completo, cada um é substituído por "***"). Os campos próprios não guardam nome da categoria nem valores de lançamentos. A resposta não traz detalhe técnico.
-- **Dependências:** nenhum pacote novo previsto.
+- **Dependências:** nenhum pacote novo em `ClaudeStore.Tests`. Os testes de interface (decisão do PO no D6) pedem o pacote `Microsoft.Playwright` num projeto separado, `ClaudeStore.E2E`, com confirmação do usuário (ver `design.md`, decisão G).
 - **Testes:** o projeto `ClaudeStore.Tests` (xUnit e Moq) existe, mas só tem um teste. A estratégia por nível está no `design.md`; a automação dos cenários continua no D9.
 - **H1, desempenho (não medido):** o PO considera aceitável o tempo de resposta atual. A checagem de lançamentos acrescenta uma consulta por exclusão. Não há meta de tempo nesta mudança.
 - **H4, corrida:** um lançamento criado ao mesmo tempo que a exclusão não pode ser apagado (invariante da especificação). Como garantir isso é decisão do D6.
 - **H6, lançamentos de outro usuário (hipótese aceita pelo PO):** o bloqueio considera só os lançamentos do dono da categoria. O PO confirmou que não há dados antigos com lançamento em categoria de outro usuário, e a validação do D1 impede novos casos.
-- **H7, guarda do registro de falha (hipótese aceita pelo PO):** o registro de falha não é apagado por enquanto. Não há prazo definido.
+- **H7, guarda do registro de falha (hipótese aceita pelo PO):** o registro de falha não é apagado por enquanto. Não há prazo definido. No D6 (17/12/2026), o PO decidiu guardar sem prazo; ver `design.md` (H7).
 - **H8, base legal do registro (em aberto):** a base legal (LGPD) para guardar o identificador do usuário no registro de falha não foi definida. Fica para o encarregado de dados confirmar.
