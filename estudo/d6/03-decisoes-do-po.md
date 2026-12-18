@@ -20,5 +20,5 @@ Registro das escolhas feitas por grupo, a partir de `estudo/d6/02-alternativas.m
 
 ## Ajustes pendentes nos artefatos aprovados
 
-- Spec: os cenários do registro de falha dizem que o erro completo é "exatamente `Connection refused`"; ajustar para o detalhe técnico inteiro, mascarado (decisão E). Alteração posterior ao Gate 1: avisar o PO e registrar no `study-log.md`.
-- `design.md`: tirar a frase "não há projeto de testes" (o `ClaudeStore.Tests` existe).
+- Spec: os cenários do registro de falha diziam que o erro completo é "exatamente `Connection refused`"; **feito:** ajustados para o detalhe técnico inteiro, mascarado (decisão E). Por ser alteração posterior ao Gate 1, ela será registrada no `study-log.md` (a fazer pelo usuário).
+- `design.md`: a frase "não há projeto de testes" **foi retirada** (o `ClaudeStore.Tests` existe); **feito**.

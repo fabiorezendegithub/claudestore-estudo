@@ -13,19 +13,20 @@
 ## Decisão
 
 - Os testes de interface ficam num projeto separado, `ClaudeStore.E2E` (xUnit e Playwright para .NET), que roda contra a aplicação no Docker (Web em `http://localhost:5000`).
-- O projeto **não** entra no `dotnet test` padrão.
+- O projeto fica **fora da `ClaudeStore.slnx`**: o `dotnet build` e o `dotnet test` da definição de finalizado não o compilam nem o rodam; ele é construído e rodado por comando próprio.
 - A definição de finalizado passa a exigir rodar os testes E2E antes de finalizar uma mudança com cenários observáveis na interface, com resultado e trace guardados em `estudo/`. As seções "Comandos" e "Definição de finalizado" do `CLAUDE.md` são atualizadas na implementação da mudança de origem.
 - Conta e dados de teste são criados pelo próprio teste, com valores gerados em tempo de execução; nenhum segredo vai para o repositório.
 
 Alternativas descartadas:
 
+- **Ficar na `ClaudeStore.slnx` e filtrar por `Trait` ou `Category`:** o `dotnet build` passaria a compilar o projeto e o pacote do Playwright, e o `dotnet test` dependeria de lembrar o filtro.
 - **bUnit na tela:** também é pacote novo, não passa por navegador, API e banco reais e não atende à regra do `config.yaml`.
 - **Só roteiro manual:** não é repetível e contraria o `config.yaml`.
 - **E2E num ciclo seguinte (D9):** deixaria a mudança sem os testes de interface exigidos; o PO decidiu incluí-los agora.
 
 ## Consequências
 
-- O `dotnet test` continua rápido e sem Docker.
+- O `dotnet build` e o `dotnet test` continuam rápidos e sem Docker; o `CLAUDE.md` ("Estrutura") registra o projeto E2E como fora da solução.
 - Finalizar a mudança passa a depender do Docker no ar e de um passo manual extra (rodar o E2E); se ele for esquecido, nada no `dotnet test` avisa.
 - Navegadores de centenas de MB, conta e dados de teste no banco local, testes mais lentos e potencialmente instáveis.
 - Cenários que a tela não mostra (status HTTP, log, FK, corrida) continuam em unidade ou roteiro manual.

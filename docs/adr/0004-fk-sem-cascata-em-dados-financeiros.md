@@ -18,6 +18,10 @@ Uma FK que aponta para um registro do qual dependem dados financeiros (lançamen
 - Uma exclusão que precise levar os dependentes junto passa a ser explícita no código, não implícita no banco.
 - Esta ADR não altera outras FKs; elas são revistas em mudanças próprias.
 
+## Alternativas descartadas
+
+Ver `design.md`, decisão A. Checar só no handler e manter o `CASCADE` (A1): um lançamento criado entre a checagem e a exclusão seria apagado, e qualquer outro caminho de exclusão também apagaria lançamentos.
+
 ## Condição de revisão
 
 Rever se o PO pedir uma exclusão que leve os lançamentos junto (por exemplo, "excluir tudo") ou se surgir um caso de dado financeiro em que a cascata seja o comportamento desejado.

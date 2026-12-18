@@ -27,6 +27,10 @@ Guarda: sem prazo, por decisão do PO (17/12/2026).
 - Logs do próprio EF Core (categorias `Database.Command`, `Update`, `Query`) ficam fora deste padrão e podem conter texto sem máscara (não verificado). Na violação de FK tratada como bloqueio, o EF grava um `Error` esperado, que não é registro de falha.
 - Outros handlers podem adotar o padrão em mudanças próprias; esta ADR não os altera, nem o `LogWarning` de `Program.cs`.
 
+## Alternativas descartadas
+
+Ver `design.md`, decisão E. `ILogger<CategoryHandler>` direto no handler: a máscara ficaria repetida em cada `catch` e o teste com Moq seria trabalhoso. Buscar o id do usuário no banco (`UserManager`): falharia justamente quando o banco recusa a conexão. Gravar o registro em tabela do banco: idem.
+
 ## Condição de revisão
 
 Rever quando o destino durável for decidido (arquivo ou serviço externo), se H8 impedir guardar o identificador do usuário ou exigir prazo de guarda, ou se um segundo handler adotar o padrão e a interface precisar de outros campos.

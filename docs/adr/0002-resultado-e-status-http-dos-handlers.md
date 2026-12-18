@@ -21,6 +21,10 @@
 - **Pendência (B2):** corrigir `Response<T>` e `PagedResponse<T>` para que o `Code` sobreviva ao JSON em todas as telas. Muda o comportamento de todas as telas que leem `IsSuccess`; exige mudança OpenSpec própria, com revisão e teste de cada tela.
 - Até B2, as outras telas continuam tratando falha como sucesso, e o texto de exceção dos outros handlers continua exposto (demanda separada).
 
+## Alternativas descartadas
+
+Ver `design.md`, decisões B e C. Corrigir `Response<T>` e `PagedResponse<T>` para todas as telas agora (B2): muda todas as telas que leem `IsSuccess`; fica como pendência. Enum de resultado novo no Core (C2): muda `ICategoryHandler`, implementado por Api e Web.
+
 ## Condição de revisão
 
 Rever quando B2 for aprovada, quando outro endpoint precisar de 409 ou 500, ou quando se decidir por um padrão único de resultado (por exemplo, um enum no Core) para todos os handlers.
