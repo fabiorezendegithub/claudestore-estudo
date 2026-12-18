@@ -230,6 +230,36 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 - [x] As regras do `config.yaml` aparecem nos artefatos. (Ressalvas: as linhas "Regra:" da mudança de teste usam termos fora do vocabulário; desempenho não se aplica; os artefatos foram gerados por agente que leu as regras.)
 - [x] Há proibição explícita de segredos e de operações destrutivas. (Ressalva: os bloqueios não foram testados.)
 
+## D6 — Arquitetura e decisões técnicas (Gate 2)
+
+**Produzido:**
+- Mapa de impacto técnico: `estudo/d6/01-mapa-de-impacto-tecnico.md`.
+- Alternativas por grupo de decisão (duas por grupo, uma de menor mudança): `estudo/d6/02-alternativas.md`.
+- Decisões do PO: `estudo/d6/03-decisoes-do-po.md` (A2, B1, C1, D1, E2, F1 e, como complemento, o Playwright).
+- `design.md` com decisões A a G, riscos, plano de migração e reversão e estratégia de testes por nível; `tasks.md` com 44 tarefas; ADRs `docs/adr/0001` a `0004` (propostas).
+- Demandas separadas: `estudo/d6/04-demandas-separadas.md`.
+
+**Decisões do PO (17/12/2026):** bloqueio no handler com FK `Restrict` (A2); status HTTP só na exclusão de categoria (B1); `switch` explícito no endpoint (C1); API monta a mensagem de bloqueio e o Web a genérica (D1); interface própria de registro de falha com máscara de e-mail e erro completo com pilha (E2); testes sem pacote novo para a regra do banco, que segue em roteiro manual (F1); testes de interface com Playwright nesta mudança, em projeto fora da solução (G).
+
+**Revisão do Gate 2 (arquiteto em contexto separado, só leitura):** três rodadas. A 1ª e a 2ª deram REPROVADO, cada uma por um bloqueio: decisão do Playwright sem alternativas e sem ADR; ensaio de reversão da migration sem alvo, podendo atingir banco real. Os dois bloqueios e as recomendações foram corrigidos. A 3ª deu **APROVADO COM RESSALVAS**, sem bloqueio, e os ajustes finais foram aplicados.
+
+**Aprovação do Gate 2:** dada pelo PO em 18/12/2026, com as ressalvas abaixo. Não há item no Azure DevOps (não se aplica); o registro é este.
+
+**Ressalvas aceitas:**
+- Itens marcados "não verificado" no design e nas tarefas (claim `NameIdentifier` do cookie, exceção com corpo vazio, `dotnet-ef` 11.0.1 contra EF Core 10.0.8, logs do EF, 401 ou redirecionamento, Playwright nesta máquina) viram tarefas de verificação antes do código.
+- A migration e o pacote do Playwright (com os navegadores) só serão criados com confirmação do usuário.
+- A **spec mudou depois do Gate 1**: os 4 cenários do registro de falha passaram de "é exatamente X" para "contém X, com as exceções internas e a pilha" (decisão E). O PO aceitou a mudança.
+- Demandas separadas, fora desta mudança: correção global de `Response`/`PagedResponse` (B2), criar lançamento que falha aparece como sucesso, checagem de saúde do container Web, destino durável do registro de falha (H7: guardado sem prazo) e base legal e prazo na LGPD (H8).
+
+**Pendências:** nenhum bloqueio aberto. A implementação começa no D8, com as tarefas do D7.
+
+## Antes de avançar (D6) — conferir você mesmo
+
+- [x] As decisões mostram alternativas reais.
+- [x] Os requisitos de qualidade influenciaram explicitamente a escolha.
+- [x] A revisão do Gate 2 foi feita em contexto separado, sem bloqueio aberto.
+- [x] Azure DevOps: não se aplica (sem ligação); a aprovação está neste diário.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
@@ -239,3 +269,4 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 | 16/12/2026 · D3 | Desenvolvedor e PO | Finalizada: requisitos e cenários, Anexo A, Anexo B (etapa 2), OpenSpec Commands e referência Gherkin. | Mudança `openspec/changes/impedir-exclusao-categoria-com-lancamentos/` (proposal e delta com 10 requisitos, validada) e `docs/vocabulario.md`. Evidência: pasta da mudança e seção "D3" deste diário. | Pendentes: `design.md` e `tasks.md` (D6 e D7). Não há decisões do PO em aberto. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D4. |
 | 16/12/2026 · D4 | PO | Finalizada: checklist do Gate 1, prompts SBVR-4 e SEG-1, subagentes no Claude Code e como escrever Gherkin melhor. | Revisão da mudança `impedir-exclusao-categoria-com-lancamentos` em contexto separado (revisor crítico e de segurança), decisões do PO aplicadas, `design.md` só com Context. Evidência: pasta da mudança, `docs/vocabulario.md` e seção "D4" deste diário. | Gate 1 aprovado no papel de PO em 16/12/2026. Base legal do registro de falha (H8) segue em aberto para o encarregado de dados. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D5. |
 | 16/12/2026 · D5 | Desenvolvedor | A confirmar pelo desenvolvedor: Memória e CLAUDE.md e Configurações do Claude Code. | Mapa de comandos verificados (`estudo/d5/01-mapa-de-comandos.md`), `CLAUDE.md` reescrito, `openspec/config.yaml` com `context` e `rules`, bloqueios em `.claude/settings.json`, proposta de teste e conferência das regras em `estudo/d5/`. Evidência: seção "D5" deste diário. | Sessão nova compilou e testou; execução comprovada pelo Docker na sessão principal. Pendências: `dotnet format` falha em Api, Core e Web; handlers devolvem erro interno ao usuário (D12); checagem de saúde do Web falha. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D6. |
+| 18/12/2026 · D6 | PO e arquiteto | A confirmar pelo desenvolvedor: leituras do D6 (ver o guia do curso). | Mapa de impacto, alternativas e decisões em `estudo/d6/`; `design.md`, `tasks.md` (44 tarefas) e ADRs 0001 a 0004; três revisões do Gate 2 em contexto separado. Evidência: pasta da mudança, `docs/adr/` e seção "D6" deste diário. | Gate 2 aprovado com ressalvas pelo PO em 18/12/2026. Spec alterada depois do Gate 1 (erro completo), aceita. Demandas separadas em `estudo/d6/04-demandas-separadas.md`. Próxima ação: D7. |
