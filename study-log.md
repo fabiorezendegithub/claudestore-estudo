@@ -260,6 +260,28 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 - [x] A revisão do Gate 2 foi feita em contexto separado, sem bloqueio aberto.
 - [x] Azure DevOps: não se aplica (sem ligação); a aprovação está neste diário.
 
+## D7 — Planejamento técnico e decomposição
+
+**Produzido:**
+- Análise do `tasks.md` (intenção única, rastreabilidade, testes por nível, dependências): `estudo/d7/01-analise-do-tasks.md`.
+- `tasks.md` revisado, com 56 tarefas (eram 44). Cada tarefa termina com origem (requisito, decisão ou ADR), dependências e grupo (paralelo ou serial no Docker).
+- Mapa de dependências: `estudo/d7/02-mapa-de-dependencias.md` (grupos G1 a G5, barreiras de confirmação, regras de não paralelizar, árvores de trabalho do Git e diagrama).
+- Decisões do PO: `estudo/d7/03-decisoes-do-po.md` (D7-1 a D7-7).
+
+**O que a análise achou:** nenhum requisito sem tarefa, nenhuma tarefa sem origem e nenhum cenário sem teste ou roteiro. Os problemas eram de forma: quatro tarefas misturavam intenções (1.2, 4.4, 5.2, 9.1); faltava caracterização do botão de excluir antes da 6.3; duas tarefas de roteiro manual estavam incompletas. A verificação do erro `23503` só pode ocorrer depois da migration, porque com a FK em `CASCADE` esse erro nunca acontece. Teste de carga não se aplica: a spec não tem requisito de desempenho com meta numérica.
+
+**Decisões do PO (18/12/2026):** pedir juntas, no início, as confirmações da migration e do Playwright (a migration só é criada depois da caracterização do `CASCADE`); paralelo só nas trilhas de arquivos distintos (API, Web e escrita dos testes E2E), serial para tudo que usa o Docker, a migration e o mesmo arquivo; dividir as tarefas 1.2, 4.4, 5.2 e 9.1 e mover a 7.9 para antes da 7.8; criar a 2.7 (caracterização do botão); tarefa do Supabase, que agora é a 9.4, condicional e no fim; o cenário "Falha de comunicação não exige registro de falha" fica satisfeito por construção.
+
+**Verificação:** `openspec validate impedir-exclusao-categoria-com-lancamentos --strict` e `openspec status` (4 de 4 artefatos) rodados pelo desenvolvedor antes dos dois últimos ajustes; a validação final fica no commit do módulo. Não usei `/openspec-continue-change`, porque todos os artefatos já existiam.
+
+**Pendências:** os itens "não verificados" do `tasks.md` (claim `NameIdentifier`, corpo vazio, `IDialogService` simulável, 401 ou redirecionamento, `dotnet-ef` e Playwright nesta máquina) são tarefas de verificação do D8. O Docker numa árvore de trabalho conflita com os contêineres da pasta principal, porque o `docker-compose.yml` fixa `container_name`.
+
+## Antes de avançar (D7) — conferir você mesmo
+
+- [x] Cada tarefa tem uma única intenção.
+- [x] Cada cenário tem tarefa de teste, e o código legado tocado tem tarefa de caracterização antes da alteração.
+- [x] Ordem e dependências são explícitas.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
@@ -270,3 +292,4 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 | 16/12/2026 · D4 | PO | Finalizada: checklist do Gate 1, prompts SBVR-4 e SEG-1, subagentes no Claude Code e como escrever Gherkin melhor. | Revisão da mudança `impedir-exclusao-categoria-com-lancamentos` em contexto separado (revisor crítico e de segurança), decisões do PO aplicadas, `design.md` só com Context. Evidência: pasta da mudança, `docs/vocabulario.md` e seção "D4" deste diário. | Gate 1 aprovado no papel de PO em 16/12/2026. Base legal do registro de falha (H8) segue em aberto para o encarregado de dados. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D5. |
 | 16/12/2026 · D5 | Desenvolvedor | A confirmar pelo desenvolvedor: Memória e CLAUDE.md e Configurações do Claude Code. | Mapa de comandos verificados (`estudo/d5/01-mapa-de-comandos.md`), `CLAUDE.md` reescrito, `openspec/config.yaml` com `context` e `rules`, bloqueios em `.claude/settings.json`, proposta de teste e conferência das regras em `estudo/d5/`. Evidência: seção "D5" deste diário. | Sessão nova compilou e testou; execução comprovada pelo Docker na sessão principal. Pendências: `dotnet format` falha em Api, Core e Web; handlers devolvem erro interno ao usuário (D12); checagem de saúde do Web falha. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D6. |
 | 18/12/2026 · D6 | PO e arquiteto | A confirmar pelo desenvolvedor: leituras do D6 (ver o guia do curso). | Mapa de impacto, alternativas e decisões em `estudo/d6/`; `design.md`, `tasks.md` (44 tarefas) e ADRs 0001 a 0004; três revisões do Gate 2 em contexto separado. Evidência: pasta da mudança, `docs/adr/` e seção "D6" deste diário. | Gate 2 aprovado com ressalvas pelo PO em 18/12/2026. Spec alterada depois do Gate 1 (erro completo), aceita. Demandas separadas em `estudo/d6/04-demandas-separadas.md`. Próxima ação: D7. |
+| 18/12/2026 · D7 | Desenvolvedor e PO | A confirmar pelo desenvolvedor: Árvores de trabalho do Git e Anexo B, etapa 3. | `tasks.md` revisado (56 tarefas), análise e mapa de dependências em `estudo/d7/`. Evidência: pasta da mudança, `estudo/d7/` e seção "D7" deste diário. | Sete decisões do PO (D7-1 a D7-7). Sem teste de carga (sem requisito de desempenho). Próxima ação: D8. |
