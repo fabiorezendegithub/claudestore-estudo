@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ClaudeStore.Core\ClaudeStore.Core.csproj" />
     <ProjectReference Include="..\ClaudeStore.Api\ClaudeStore.Api.csproj" />
+    <ProjectReference Include="..\ClaudeStore.Web\ClaudeStore.Web.csproj" />
   </ItemGroup>
 
 </Project>
