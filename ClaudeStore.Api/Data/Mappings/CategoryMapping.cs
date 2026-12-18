@@ -38,6 +38,6 @@ public class CategoryMapping : IEntityTypeConfiguration<Category>
         builder.HasMany(x => x.Transactions)
             .WithOne(x => x.Category)
             .HasForeignKey(x => x.CategoryId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
