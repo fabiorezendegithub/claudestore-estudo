@@ -1,4 +1,5 @@
-﻿using ClaudeStore.Api.Data;
+﻿using ClaudeStore.Api.Common.Logging;
+using ClaudeStore.Api.Data;
 using ClaudeStore.Api.Handlers;
 using ClaudeStore.Api.Models;
 using ClaudeStore.Core;
@@ -74,5 +75,7 @@ public static class BuilderExtension
         builder.Services.AddTransient<ICategoryHandler, CategoryHandler>();
         builder.Services.AddTransient<ITransactionHandler, TransactionHandler>();
         builder.Services.AddTransient<IReportHandler, ReportHandler>();
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddTransient<IFailureLog, FailureLog>();
     }
 }

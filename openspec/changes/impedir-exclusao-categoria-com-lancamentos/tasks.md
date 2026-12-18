@@ -28,10 +28,10 @@ Cada tarefa cabe em até meio dia. Testes de caracterização vêm antes de alte
 
 ## 3. Registro de falha (E2)
 
-- [ ] 3.1 Testes e função de máscara de e-mail: os cenários "E-mail no erro completo é substituído por \"***\"", "Cada e-mail do erro completo é substituído", "Erro sem e-mail é registrado sem alteração" e "Texto do erro com nome e valor é mantido" [Req: Sem dados pessoais; Dec: E; ADR 0001] — sem dependência; paralelo: G1
-- [ ] 3.2a Testes e implementação da interface de registro de falha (nome sugerido `IFailureLog`) com `ILogger` simulado e `TimeProvider` no construtor (no teste, subclasse de `TimeProvider` que sobrescreve `GetUtcNow()`, sem pacote novo): data e hora em UTC (cenário "Horário local diferente de UTC é registrado em UTC"), identificador da categoria, identificador do usuário e erro completo com exceções internas e rastreamento de pilha; nenhum campo próprio com nome da categoria ou valor do lançamento [Req: Registro de falha, Sem dados pessoais; Dec: E; ADR 0001] — sem dependência; paralelo: G2
-- [ ] 3.2b Aplicar a máscara da 3.1 ao erro completo dentro da implementação da 3.2a e testar que a exceção nunca é passada como objeto ao `ILogger` (só o texto já mascarado) [Req: Sem dados pessoais; Dec: E; ADR 0001] — depende de 3.1 e 3.2a; paralelo: G2
-- [ ] 3.3 Registrar a implementação com `AddTransient` e `TimeProvider.System` como singleton em `BuilderExtension`; verificar com `dotnet build` [Req: Registro de falha; Dec: E] — depende de 3.2b; paralelo: G3-API
+- [x] 3.1 Testes e função de máscara de e-mail: os cenários "E-mail no erro completo é substituído por \"***\"", "Cada e-mail do erro completo é substituído", "Erro sem e-mail é registrado sem alteração" e "Texto do erro com nome e valor é mantido" [Req: Sem dados pessoais; Dec: E; ADR 0001] — sem dependência; paralelo: G1
+- [x] 3.2a Testes e implementação da interface de registro de falha (nome sugerido `IFailureLog`) com `ILogger` simulado e `TimeProvider` no construtor (no teste, subclasse de `TimeProvider` que sobrescreve `GetUtcNow()`, sem pacote novo): data e hora em UTC (cenário "Horário local diferente de UTC é registrado em UTC"), identificador da categoria, identificador do usuário e erro completo com exceções internas e rastreamento de pilha; nenhum campo próprio com nome da categoria ou valor do lançamento [Req: Registro de falha, Sem dados pessoais; Dec: E; ADR 0001] — sem dependência; paralelo: G2
+- [x] 3.2b Aplicar a máscara da 3.1 ao erro completo dentro da implementação da 3.2a e testar que a exceção nunca é passada como objeto ao `ILogger` (só o texto já mascarado) [Req: Sem dados pessoais; Dec: E; ADR 0001] — depende de 3.1 e 3.2a; paralelo: G2
+- [x] 3.3 Registrar a implementação com `AddTransient` e `TimeProvider.System` como singleton em `BuilderExtension`; verificar com `dotnet build` [Req: Registro de falha; Dec: E] — depende de 3.2b; paralelo: G3-API
 
 ## 4. Banco: FK `Restrict` (A2)
 
