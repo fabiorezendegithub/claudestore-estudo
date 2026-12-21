@@ -1,6 +1,6 @@
 # Matriz cenário → teste
 
-Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/2026, com 103 testes passando (80 de unidade e 23 de contrato). Cobre os 15 requisitos e os 50 cenários de `specs/categorias/exclusao-de-categoria/spec.md`.
+Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/2026, com 104 testes passando (80 de unidade e 24 de contrato). Cobre os 15 requisitos e os 50 cenários de `specs/categorias/exclusao-de-categoria/spec.md`.
 
 **Níveis:** U = unidade (xUnit, sem banco), C = contrato da API, I = interface (Playwright), M = roteiro manual no Docker.
 
@@ -33,7 +33,7 @@ Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/202
 | 9 | Mensagem de bloqueio → exclusão concluída não mostra a de bloqueio | `P` `Codigo200_RemoveDaLista...` (U) | Parcial | 7.5 |
 | 10 | Preservação → exclusão não afeta outra categoria | `DeleteCategoryContratoTests` `Delete_CategoriaVaziaComOutraCategoriaComLancamentos_MantemOsLancamentosDaOutra` (C) | Coberto | 8.2 |
 | 11 | Preservação → bloqueio preserva os lançamentos | `DeleteCategoryContratoTests` `Delete_CategoriaComTresLancamentos_PreservaLancamentosComOsMesmosValores` (C) | Coberto | 8.1 |
-| 12 | Preservação → lançamento registrado durante a exclusão | nenhum | Lacuna | 8.4 (só o PostgreSQL real reproduz) |
+| 12 | Preservação → lançamento registrado durante a exclusão | `DeleteCategoryContratoTests` `Delete_ViolacaoDeChaveEstrangeiraNaExclusao_Retorna409SemRegistroDeFalha` (C, só o ramo de segurança; o `23503` é simulado) | Parcial | 8.4 (a corrida real só o PostgreSQL reproduz) |
 | 13 | Dono → exclui a própria categoria vazia | `E` `UsuarioComName_PreencheUserIdComIdentityName` (U); `DeleteCategoryContratoTests` `Delete_DonoComCategoriaVazia_ExcluiACategoria` (C) | Coberto | 8.3 |
 | 14 | Dono → outro usuário, categoria com lançamentos | `DeleteCategoryContratoTests` `Delete_OutroUsuarioComCategoriaComLancamentos_Retorna400NaoEncontradaEMantemTudo` (C) | Coberto | 8.3 |
 | 15 | Dono → outro usuário, categoria vazia | `DeleteCategoryContratoTests` `Delete_OutroUsuarioComCategoriaVazia_Retorna400NaoEncontradaEMantemCategoria` (C) | Coberto | 8.3 |
@@ -78,15 +78,15 @@ Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/202
 | Situação | Cenários |
 |---|---|
 | Coberto | 44 |
-| Parcial | 4 |
-| Lacuna | 2 |
+| Parcial | 5 |
+| Lacuna | 1 |
 | **Total** | **50** |
 
 ## O que a matriz mostra
 
-1. **As lacunas do D8 foram fechadas pelos testes de contrato** (23 testes em `ClaudeStore.Tests/Contrato/`, API em memória com autenticação real do Identity). Passaram de 18 lacunas e 8 parciais para 2 lacunas e 4 parciais.
-2. **Ainda parciais (7, 8, 9 e 36):** são de tela. Têm teste de unidade da página, e o Playwright (7.4 a 7.6) prova o texto no navegador.
-3. **A corrida (12) só o PostgreSQL real reproduz.** O banco em memória não faz o `23503`; fica no roteiro 8.4.
+1. **As lacunas do D8 foram fechadas pelos testes de contrato** (24 testes em `ClaudeStore.Tests/Contrato/`, API em memória com autenticação real do Identity). Passaram de 18 lacunas e 8 parciais para 1 lacuna e 5 parciais.
+2. **Ainda parciais (7, 8, 9, 12 e 36):** 7, 8, 9 e 36 são de tela. Têm teste de unidade da página, e o Playwright (7.4 a 7.6) prova o texto no navegador.
+3. **O 12 (corrida) tem só o ramo de segurança testado**, com o `23503` simulado por interceptador. A corrida real só o PostgreSQL reproduz, e fica no roteiro 8.4.
 4. **O cenário 42 não tem teste** porque, quando a falha é de comunicação, o servidor nem recebe o pedido. Fica como justificativa, sem teste.
 5. **No cenário 37, a recusa do banco é simulada** (interceptador de teste). A prova com o banco parado de verdade fica no roteiro 8.5.
 6. **Não há requisito de desempenho** nesta mudança, então não há teste de carga (k6).

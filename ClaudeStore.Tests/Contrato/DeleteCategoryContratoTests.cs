@@ -414,6 +414,30 @@ public sealed class DeleteCategoryContratoTests : IDisposable
 
     #endregion
 
+    #region Corrida
+
+    [Fact]
+    public async Task Delete_ViolacaoDeChaveEstrangeiraNaExclusao_Retorna409SemRegistroDeFalha()
+    {
+        // Cenário: Lançamento registrado durante a exclusão não é excluído (12) — apenas o ramo de segurança; a corrida real fica no roteiro 8.4
+        // A checagem prévia passa (categoria sem lançamentos); o interceptador faz o DELETE falhar com SqlState 23503.
+        using var factory = new ApiFactory(violarChaveEstrangeiraAoExcluirCategoria: true);
+        var (cliente, email) = await EntrarComoNovoUsuarioAsync(factory, "usuario-a");
+        var id = await SemearCategoriaAsync(factory, email, "Teste");
+
+        var resposta = await ExcluirAsync(cliente, id);
+
+        Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
+        var corpo = await LerCorpoAsync(resposta);
+        AssertCorpoSemDados(corpo.Json, 409, MensagemDeBloqueio("Teste"));
+        Assert.DoesNotContain(ViolacaoDeChaveEstrangeiraAoExcluirCategoriaInterceptor.TextoDoBanco, corpo.Texto);
+        Assert.DoesNotContain(nameof(DbUpdateException), corpo.Texto);
+        Assert.NotNull(await BuscarCategoriaAsync(factory, id));
+        Assert.Equal(0, factory.FailureLog.Chamadas);
+    }
+
+    #endregion
+
     #region Apoio: autenticação e pedidos
 
     private static string NovoEmail(string prefixo) => $"{prefixo}-{Guid.NewGuid():N}@teste.local";
