@@ -74,15 +74,33 @@ public partial class ListCategoriesPage : ComponentBase
         try
         {
             var request = new DeleteCategoryRequest { Id = id };
-            await Handler.DeleteAsync(request);
-            Categories.RemoveAll(x => x.Id == id);
-            Snackbar.Add($"Categoria {title} excluída", Severity.Success);
+            var result = await Handler.DeleteAsync(request);
+
+            switch (result.Code)
+            {
+                case 200:
+                    Categories.RemoveAll(x => x.Id == id);
+                    Snackbar.Add($"Categoria {title} excluída", Severity.Success);
+                    break;
+                case 409:
+                case 400:
+                    // Bloqueio ou categoria não encontrada: a mensagem vem pronta da API.
+                    Snackbar.Add(result.Message ?? GenericFailureMessage(title), Severity.Error);
+                    break;
+                default:
+                    Snackbar.Add(GenericFailureMessage(title), Severity.Error);
+                    break;
+            }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            Snackbar.Add(ex.Message, Severity.Error);
+            // Falha de comunicação ou resposta inesperada: nunca mostra o texto da exceção.
+            Snackbar.Add(GenericFailureMessage(title), Severity.Error);
         }
     }
+
+    private static string GenericFailureMessage(string title)
+        => $"Não foi possível excluir a categoria {title}. Tente novamente em instantes.";
 
     public Func<Category, bool> Filter => category =>
     {

@@ -8,7 +8,7 @@ using MudBlazor;
 
 namespace ClaudeStore.Tests;
 
-// Teste de caracterização: fixa o comportamento atual (tarefa 2.6 do D8); será alterado quando a mudança for implementada
+// Começou como teste de caracterização (tarefa 2.6 do D8); na tarefa 6.2 passou a fixar a decisão pelo status (200, 409, 400, 500) e a mensagem genérica
 public class ListCategoriesPageOnDeleteAsyncTests
 {
     private static (ListCategoriesPage Page, Mock<ICategoryHandler> Handler, Mock<ISnackbar> Snackbar) CriarPagina()
@@ -33,15 +33,17 @@ public class ListCategoriesPageOnDeleteAsyncTests
             s => s.Add(mensagem, severidade, It.IsAny<Action<SnackbarOptions>>(), It.IsAny<string>()),
             vezes);
 
-    [Theory]
-    [InlineData(200)]
-    [InlineData(400)]
-    [InlineData(500)]
-    public async Task OnDeleteAsync_QualquerResultadoDoHandler_RemoveDaListaEAnunciaExcluida(int code)
+    private const string BloqueioMensagem =
+        "Não é possível excluir a categoria Alimentação: ela possui lançamentos. Exclua ou mova os lançamentos antes.";
+    private const string GenericaMensagem =
+        "Não foi possível excluir a categoria Alimentação. Tente novamente em instantes.";
+
+    [Fact]
+    public async Task OnDeleteAsync_Codigo200_RemoveDaListaEAnunciaExcluida()
     {
         var (page, handler, snackbar) = CriarPagina();
         handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>()))
-            .ReturnsAsync(new Response<Category?>(null, code, "mensagem ignorada"));
+            .ReturnsAsync(new Response<Category?>(null, 200, "Categoria removida com sucesso"));
 
         await page.OnDeleteAsync(1, "Alimentação");
 
@@ -52,16 +54,72 @@ public class ListCategoriesPageOnDeleteAsyncTests
     }
 
     [Fact]
-    public async Task OnDeleteAsync_HandlerLancaExcecao_MostraMensagemDaExcecaoEMantemLista()
+    public async Task OnDeleteAsync_Codigo409_MostraMensagemDeBloqueioEMantemListaSemAnunciarExclusao()
     {
         var (page, handler, snackbar) = CriarPagina();
         handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>()))
-            .ThrowsAsync(new InvalidOperationException("falha simulada"));
+            .ReturnsAsync(new Response<Category?>(null, 409, BloqueioMensagem));
 
         await page.OnDeleteAsync(1, "Alimentação");
 
         Assert.Equal(2, page.Categories.Count);
-        VerificarSnackbar(snackbar, "falha simulada", Severity.Error, Times.Once());
+        VerificarSnackbar(snackbar, BloqueioMensagem, Severity.Error, Times.Once());
+        VerificarSnackbar(snackbar, GenericaMensagem, Severity.Error, Times.Never());
+        VerificarSnackbar(snackbar, "Categoria Alimentação excluída", Severity.Success, Times.Never());
+    }
+
+    [Fact]
+    public async Task OnDeleteAsync_Codigo400_MostraCategoriaNaoEncontradaSemAnunciarExclusao()
+    {
+        var (page, handler, snackbar) = CriarPagina();
+        handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>()))
+            .ReturnsAsync(new Response<Category?>(null, 400, "Categoria não encontrada"));
+
+        await page.OnDeleteAsync(1, "Alimentação");
+
+        Assert.Equal(2, page.Categories.Count);
+        VerificarSnackbar(snackbar, "Categoria não encontrada", Severity.Error, Times.Once());
+        VerificarSnackbar(snackbar, "Categoria Alimentação excluída", Severity.Success, Times.Never());
+    }
+
+    [Theory]
+    [InlineData(500)]
+    [InlineData(0)]
+    [InlineData(201)]
+    public async Task OnDeleteAsync_Codigo500OuInesperado_MostraMensagemGenericaSemTextoTecnico(int code)
+    {
+        var (page, handler, snackbar) = CriarPagina();
+        handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>()))
+            .ReturnsAsync(new Response<Category?>(null, code, "Connection refused"));
+
+        await page.OnDeleteAsync(1, "Alimentação");
+
+        Assert.Equal(2, page.Categories.Count);
+        VerificarSnackbar(snackbar, GenericaMensagem, Severity.Error, Times.Once());
+        VerificarSnackbar(snackbar, "Connection refused", Severity.Error, Times.Never());
+        VerificarSnackbar(snackbar, "Categoria Alimentação excluída", Severity.Success, Times.Never());
+    }
+
+    [Theory]
+    [InlineData("http")]
+    [InlineData("cancelada")]
+    [InlineData("outra")]
+    public async Task OnDeleteAsync_HandlerLancaExcecao_MostraMensagemGenericaSemTextoDaExcecao(string tipo)
+    {
+        var (page, handler, snackbar) = CriarPagina();
+        Exception excecao = tipo switch
+        {
+            "http" => new HttpRequestException("falha simulada"),
+            "cancelada" => new TaskCanceledException("falha simulada"),
+            _ => new InvalidOperationException("falha simulada")
+        };
+        handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>())).ThrowsAsync(excecao);
+
+        await page.OnDeleteAsync(1, "Alimentação");
+
+        Assert.Equal(2, page.Categories.Count);
+        VerificarSnackbar(snackbar, GenericaMensagem, Severity.Error, Times.Once());
+        VerificarSnackbar(snackbar, "falha simulada", Severity.Error, Times.Never());
         VerificarSnackbar(snackbar, "Categoria Alimentação excluída", Severity.Success, Times.Never());
     }
 }
