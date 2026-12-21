@@ -56,7 +56,7 @@ Portas: Web `http://localhost:5000`, API `http://localhost:5500` (Swagger em `/s
 - `dotnet format --verify-no-changes` já falha (erros `WHITESPACE` em Api, Core e Web). Não formate arquivos fora do escopo da mudança.
 - Não use FluentAssertions.
 - Se `openspec` não for reconhecido, reabra o app ou chame pelo caminho completo (`C:\nvm4w\nodejs\openspec.cmd`).
-- `dotnet restore` e `dotnet build` emitem avisos NuGet NU1902/NU1903 já conhecidos.
+- Os avisos NuGet NU1902/NU1903 foram resolvidos em 21/12/2026 (pacotes `Microsoft.*` em 10.0.16); se voltarem, é nova vulnerabilidade publicada: ver `estudo/d6/04-demandas-separadas.md`, demanda 6.
 
 ## Definição de finalizado
 
