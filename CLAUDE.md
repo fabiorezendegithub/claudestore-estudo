@@ -46,8 +46,8 @@ Portas: Web `http://localhost:5000`, API `http://localhost:5500` (Swagger em `/s
 - Handlers: interface em `ClaudeStore.Core/Handlers`; a API implementa com EF Core e o Web com `HttpClient`. Registro com `AddTransient`.
 - Respostas: handlers de categorias, lançamentos e relatórios devolvem `Response<T>` ou `PagedResponse<T>`; o código fica em `Code` e `IsSuccess` vale para 2xx.
 - Endpoints: uma classe por arquivo, implementando `IEndpoint` (`static Map`), registrada em `ClaudeStore.Api/Endpoints/Endpoint.cs`.
-- Categorias, lançamentos e relatórios: grupo `v1/<recurso>` com `RequireAuthorization()`; qualquer falha do handler vira HTTP 400 (`BadRequest`).
-- Dono dos dados: o endpoint preenche `request.UserId` com `user.Identity?.Name` (não é o `Id` numérico) e toda consulta do handler filtra por `UserId`.
+- Categorias, lançamentos e relatórios: grupo `v1/<recurso>` com `RequireAuthorization()`; qualquer falha do handler vira HTTP 400 (`BadRequest`), **exceto a exclusão de categoria**, que usa o status real: 200 (excluída), 409 (bloqueio por lançamentos), 400 (não encontrada) e 500 (falha inesperada, com texto fixo, sem `ex.Message`). A falha inesperada grava o erro completo, com e-mail mascarado, por `IFailureLog` (`docs/adr/0001-padrao-de-registro-de-falha.md`).
+- Dono dos dados: o endpoint preenche `request.UserId` com `user.Identity?.Name` (não é o `Id` numérico) e toda consulta do handler filtra por `UserId` (a exclusão de categoria também filtra a checagem de lançamentos). O identificador numérico do usuário, usado só no registro de falha, vem do claim `NameIdentifier` (`request.UserNumericId`; 0 = não identificado); a leitura do claim foi verificada só pela configuração, e a confirmação em execução fica para o roteiro 8.
 - Migrations: toda migration precisa de `[DbContext]` e `[Migration]` (no `.Designer.cs` ou, se escrita à mão sem ele, na própria classe). Sem os atributos, o EF não a aplica.
 - Testes: asserções com o `Assert` do xUnit; nome no padrão `Metodo_Condicao_Resultado`, com condição e resultado em português.
 

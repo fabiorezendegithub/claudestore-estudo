@@ -282,6 +282,36 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 - [x] Cada cenário tem tarefa de teste, e o código legado tocado tem tarefa de caracterização antes da alteração.
 - [x] Ordem e dependências são explícitas.
 
+## D8 — Implementação incremental e reversível
+
+**Produzido:**
+- 14 commits pequenos na branch `estudo-d8` (do `7252595` ao `3eb929a`, mais o do fechamento), cada um com build sem erros e testes passando. Os testes foram de 1 para 80, todos passando.
+- `tasks.md`: 33 das 56 tarefas marcadas (grupos 1 a 6 e a 9.1a). Restam 23: 1.2b e 1.4 (na 8.4), grupo 7 (Playwright), grupo 8 (roteiros manuais) e 9.1b, 9.2, 9.3 e 9.5.
+- Lista de descobertas: `estudo/d8/02-descobertas.md` (19 linhas; nenhuma contradiz a especificação). Evidências em `estudo/d8/` (arquivos 01 a 09, com o script de reversão da migration).
+
+**Como foi:**
+- **Linha de base e caracterização:** o `CASCADE` foi confirmado contra o Docker (a exclusão apagava os lançamentos sem avisar), e os testes de caracterização fixaram o comportamento antigo do endpoint, do handler do Web e do botão antes de qualquer alteração.
+- **Registro de falha:** `EmailMask`, `IFailureLog` e `FailureLog` (data em UTC, e-mail trocado por `***`, id numérico do usuário).
+- **Banco:** os dois mapeamentos passaram de `Cascade` para `Restrict` e a migration `ChangeTransactionCategoryFkToRestrict` foi gerada pela ferramenta. A reversão foi ensaiada só no PostgreSQL do Docker, pelo script SQL dentro do contêiner (FK `c`, depois `r`, com o lançamento preservado). Não há base Supabase em uso.
+- **API:** `DeleteCategoryRequest` ganhou `UserNumericId`; `ForeignKeyViolation` detecta o `23503`; o handler bloqueia com 409, devolve 400 em "não encontrada" e 500 com registro de falha; o endpoint traduz por `switch` (200, 409, 400, 500). O 500 foi testado sem Docker, com um host inexistente.
+- **Web:** o handler lê o status HTTP e lança exceção nos casos inesperados; a tela mostra a mensagem de bloqueio, "Categoria não encontrada" ou a genérica (sem `ex.Message`); o pedido repetido é ignorado e o botão fica desabilitado durante a exclusão.
+
+**Erros e ajustes:** o teste do botão (2.7) falhou duas vezes porque a página chama `GetAllAsync` ao iniciar (corrigido no simulado); o `migrations add` também atualizou o snapshot, que já estava defasado (descoberta 15, mantido).
+
+**Forma de trabalho:** orquestrador com subagentes (um Opus para o handler da API) e o resto por mim, em lotes pequenos. Os comandos de terminal, de commit e de teste foram rodados pelo desenvolvedor.
+
+**Pendências:**
+- A 1.2b (o log do EF num bloqueio por `23503`) só pode ser feita na corrida da 8.4, porque a checagem prévia do handler novo impede que a exclusão chegue à FK (descoberta 18).
+- Os grupos 7 e 8 (testes E2E com Playwright e roteiros manuais) e a 9.1b, 9.2, 9.3 e 9.5 seguem para o D9 em diante; a mudança ainda não está finalizada.
+- Os avisos NU1902 e NU1903 do build (demanda 6) serão tratados logo depois do D8, com a sua confirmação.
+- Confirmação em execução do claim `NameIdentifier` e dos dois DELETEs por clique (descobertas 14 e 19): fica para a 8.4 e o Playwright.
+
+## Antes de avançar (D8) — conferir você mesmo
+
+- [x] Cada commit passa nas verificações aplicáveis.
+- [x] Não há alterações fora do escopo.
+- [x] As descobertas foram registradas na mudança, e nenhuma ficou escondida no código.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
@@ -293,3 +323,4 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 | 16/12/2026 · D5 | Desenvolvedor | A confirmar pelo desenvolvedor: Memória e CLAUDE.md e Configurações do Claude Code. | Mapa de comandos verificados (`estudo/d5/01-mapa-de-comandos.md`), `CLAUDE.md` reescrito, `openspec/config.yaml` com `context` e `rules`, bloqueios em `.claude/settings.json`, proposta de teste e conferência das regras em `estudo/d5/`. Evidência: seção "D5" deste diário. | Sessão nova compilou e testou; execução comprovada pelo Docker na sessão principal. Pendências: `dotnet format` falha em Api, Core e Web; handlers devolvem erro interno ao usuário (D12); checagem de saúde do Web falha. Módulo finalizado pelo desenvolvedor em 16/12/2026, com o checklist marcado. Próxima ação: D6. |
 | 18/12/2026 · D6 | PO e arquiteto | A confirmar pelo desenvolvedor: leituras do D6 (ver o guia do curso). | Mapa de impacto, alternativas e decisões em `estudo/d6/`; `design.md`, `tasks.md` (44 tarefas) e ADRs 0001 a 0004; três revisões do Gate 2 em contexto separado. Evidência: pasta da mudança, `docs/adr/` e seção "D6" deste diário. | Gate 2 aprovado com ressalvas pelo PO em 18/12/2026. Spec alterada depois do Gate 1 (erro completo), aceita. Demandas separadas em `estudo/d6/04-demandas-separadas.md`. Próxima ação: D7. |
 | 18/12/2026 · D7 | Desenvolvedor e PO | A confirmar pelo desenvolvedor: Árvores de trabalho do Git e Anexo B, etapa 3. | `tasks.md` revisado (56 tarefas), análise e mapa de dependências em `estudo/d7/`. Evidência: pasta da mudança, `estudo/d7/` e seção "D7" deste diário. | Sete decisões do PO (D7-1 a D7-7). Sem teste de carga (sem requisito de desempenho). Próxima ação: D8. |
+| 21/12/2026 · D8 | Desenvolvedor | A confirmar pelo desenvolvedor: Anexo C (testes de caracterização), Anexo B etapa 4, Fluxos comuns do Claude Code e Pro Git. | Implementação dos grupos 1 a 6 da mudança em 14 commits; 80 testes passando; migration reversível ensaiada no Docker. Evidência: `estudo/d8/` (01 a 09), `tasks.md` (33 de 56 marcadas) e seção "D8" deste diário. | 19 descobertas, nenhuma contradiz a spec. Pendentes: grupo 7 (Playwright), grupo 8 (roteiros), 1.2b, 9.1b, 9.2, 9.3 e 9.5. Avisos NuGet logo depois. Próxima ação: D9. |
