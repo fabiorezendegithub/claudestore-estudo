@@ -1,4 +1,6 @@
-﻿using ClaudeStore.Api.Data;
+﻿using ClaudeStore.Api.Common.Data;
+using ClaudeStore.Api.Common.Logging;
+using ClaudeStore.Api.Data;
 using ClaudeStore.Core.Handlers;
 using ClaudeStore.Core.Models;
 using ClaudeStore.Core.Requests.Categories;
@@ -7,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClaudeStore.Api.Handlers;
 
-public class CategoryHandler(AppDbContext context) : ICategoryHandler
+public class CategoryHandler(AppDbContext context, IFailureLog failureLog) : ICategoryHandler
 {
     public async Task<Response<Category?>> CreateAsync(CreateCategoryRequest request)
     {
@@ -61,26 +63,49 @@ public class CategoryHandler(AppDbContext context) : ICategoryHandler
 
     public async Task<Response<Category?>> DeleteAsync(DeleteCategoryRequest request)
     {
+        // Fora do try: os catch usam o nome (mensagem de bloqueio) e o Id (registro de falha).
+        Category? category = null;
+
         try
         {
-            var category = await context
+            category = await context
                 .Categories
                 .FirstOrDefaultAsync(x => x.Id == request.Id &&
                                      x.UserId == request.UserId);
 
-            if(category is null) 
-                return new Response<Category?>(null, 404, "Categoria não encontrada");
+            // Inexistente ou de outro usuário: mesma resposta (400), sem revelar lançamentos.
+            if (category is null)
+                return new Response<Category?>(null, 400, "Categoria não encontrada");
+
+            var hasTransactions = await context
+                .Transactions
+                .AnyAsync(x => x.CategoryId == category.Id &&
+                               x.UserId == request.UserId);
+
+            if (hasTransactions)
+                return new Response<Category?>(null, 409, BlockedMessage(category.Title));
 
             context.Categories.Remove(category);
             await context.SaveChangesAsync();
 
             return new Response<Category?>(category, 200, "Categoria removida com sucesso");
         }
+        catch (DbUpdateException ex) when (category is not null && ForeignKeyViolation.IsForeignKeyViolation(ex))
+        {
+            // Corrida: um lançamento surgiu entre a checagem e o DELETE; a FK em RESTRICT barrou.
+            // É bloqueio, não falha inesperada: sem registro de falha e sem o texto do PostgreSQL.
+            return new Response<Category?>(null, 409, BlockedMessage(category.Title));
+        }
         catch (Exception ex)
         {
-            return new Response<Category?>(null, 500, $"Não foi possível remover a categoria: {ex.Message}");
+            // Único ponto que chama o registro de falha; a resposta não leva ex.Message e Errors fica nulo.
+            failureLog.Write(category?.Id ?? request.Id, request.UserNumericId, ex);
+            return new Response<Category?>(null, 500, "Não foi possível remover a categoria");
         }
     }
+
+    private static string BlockedMessage(string categoryTitle)
+        => $"Não é possível excluir a categoria {categoryTitle}: ela possui lançamentos. Exclua ou mova os lançamentos antes.";
 
     public async Task<Response<Category?>> GetByIdAsync(GetByIdCategoryRequest request)
     {
