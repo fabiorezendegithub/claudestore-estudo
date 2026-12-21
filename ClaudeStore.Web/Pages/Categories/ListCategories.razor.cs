@@ -14,6 +14,11 @@ public partial class ListCategoriesPage : ComponentBase
     public List<Category> Categories { get; set; } = [];
     public string SearchTerm { get; set; } = string.Empty;
 
+    // Ids de categorias com exclusão em andamento: evita pedido repetido e desabilita o botão.
+    private readonly HashSet<long> _deletingIds = [];
+
+    public bool IsDeleting(long id) => _deletingIds.Contains(id);
+
     #endregion
 
     #region Services
@@ -64,13 +69,24 @@ public partial class ListCategoriesPage : ComponentBase
             cancelText: "Cancelar");
 
         if (result is true)
-            await OnDeleteAsync(id, title);
+        {
+            // O id entra no conjunto antes do primeiro await de OnDeleteAsync; então o botão
+            // já aparece desabilitado na primeira renderização, enquanto a exclusão não termina.
+            var deletion = OnDeleteAsync(id, title);
+            StateHasChanged();
+            await deletion;
+        }
 
         StateHasChanged();
     }
 
     public async Task OnDeleteAsync(long id, string title)
     {
+        // Sem await antes desta linha: o id entra no conjunto de forma síncrona.
+        // Pedido repetido da mesma categoria enquanto o anterior não terminou é ignorado.
+        if (!_deletingIds.Add(id))
+            return;
+
         try
         {
             var request = new DeleteCategoryRequest { Id = id };
@@ -96,6 +112,10 @@ public partial class ListCategoriesPage : ComponentBase
         {
             // Falha de comunicação ou resposta inesperada: nunca mostra o texto da exceção.
             Snackbar.Add(GenericFailureMessage(title), Severity.Error);
+        }
+        finally
+        {
+            _deletingIds.Remove(id);
         }
     }
 

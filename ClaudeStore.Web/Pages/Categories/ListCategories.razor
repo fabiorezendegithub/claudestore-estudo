@@ -46,6 +46,7 @@
                         Icon="@Icons.Material.Filled.Delete"
                         Color="Color.Error"
                         aria-label="Excluir"
+                        Disabled="IsDeleting(context.Item.Id)"
                         OnClick="() => OnDeleteButtonClickedAsync(context.Item.Id, context.Item.Title)">
                     </MudIconButton>
                 </MudStack>

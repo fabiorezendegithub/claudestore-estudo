@@ -12,14 +12,15 @@ using MudBlazor;
 
 namespace ClaudeStore.Tests;
 
-// Teste de caracterização: fixa o comportamento atual (tarefa 2.7 do D8); será alterado quando a mudança for implementada
+// Começou como teste de caracterização (tarefa 2.7 do D8); na tarefa 6.3 passou a fixar o pedido repetido:
+// o botão fica desabilitado durante a exclusão e a página renderiza antes e depois dela.
 public class ListCategoriesPageOnDeleteButtonClickedAsyncTests
 {
     // Renderizador mínimo: dá um RenderHandle à página para que StateHasChanged() funcione sem erro
     // e avisa cada renderização, já que OnDeleteButtonClickedAsync é async void e não pode ser aguardado.
     private sealed class RenderizadorDeTeste : Renderer
     {
-        private readonly TaskCompletionSource _segundaRenderizacao = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly Dictionary<int, TaskCompletionSource> _renderizacoesEsperadas = [];
         private int _renderizacoes;
 
         public RenderizadorDeTeste()
@@ -29,7 +30,14 @@ public class ListCategoriesPageOnDeleteButtonClickedAsyncTests
 
         public override Dispatcher Dispatcher { get; } = new DispatcherSincrono();
 
-        public Task SegundaRenderizacao => _segundaRenderizacao.Task;
+        // Task concluída quando a renderização de número n termina (a primeira é a inicial, em RenderizarAsync).
+        public Task Renderizacao(int n)
+        {
+            if (_renderizacoes >= n) return Task.CompletedTask;
+            if (!_renderizacoesEsperadas.TryGetValue(n, out var tcs))
+                _renderizacoesEsperadas[n] = tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            return tcs.Task;
+        }
 
         public Task RenderizarAsync(IComponent componente)
         {
@@ -41,8 +49,9 @@ public class ListCategoriesPageOnDeleteButtonClickedAsyncTests
 
         protected override Task UpdateDisplayAsync(in RenderBatch renderBatch)
         {
-            if (++_renderizacoes == 2)
-                _segundaRenderizacao.TrySetResult();
+            _renderizacoes++;
+            if (_renderizacoesEsperadas.TryGetValue(_renderizacoes, out var tcs))
+                tcs.TrySetResult();
             return Task.CompletedTask;
         }
     }
@@ -97,10 +106,11 @@ public class ListCategoriesPageOnDeleteButtonClickedAsyncTests
         return (page, handler, dialog, snackbar, renderizador);
     }
 
-    private static async Task AguardarFimAsync(RenderizadorDeTeste renderizador)
+    private static async Task AguardarRenderizacaoAsync(RenderizadorDeTeste renderizador, int numero)
     {
-        var concluida = await Task.WhenAny(renderizador.SegundaRenderizacao, Task.Delay(TimeSpan.FromSeconds(5)));
-        Assert.Same(renderizador.SegundaRenderizacao, concluida);
+        var esperada = renderizador.Renderizacao(numero);
+        var concluida = await Task.WhenAny(esperada, Task.Delay(TimeSpan.FromSeconds(5)));
+        Assert.Same(esperada, concluida);
     }
 
     [Theory]
@@ -111,7 +121,7 @@ public class ListCategoriesPageOnDeleteButtonClickedAsyncTests
         var (page, handler, dialog, snackbar, renderizador) = await CriarPaginaAsync(resposta);
 
         page.OnDeleteButtonClickedAsync(1, "Alimentação");
-        await AguardarFimAsync(renderizador);
+        await AguardarRenderizacaoAsync(renderizador, 2); // sem confirmação: uma renderização só, no fim
 
         dialog.Verify(d => d.ShowMessageBoxAsync(
             "ATENÇÃO",
@@ -123,15 +133,95 @@ public class ListCategoriesPageOnDeleteButtonClickedAsyncTests
     }
 
     [Fact]
-    public async Task OnDeleteButtonClickedAsync_DialogoConfirmado_ChamaOnDeleteAsyncERenderizaDepois()
+    public async Task OnDeleteButtonClickedAsync_DialogoConfirmado_ChamaOnDeleteAsyncERenderizaAntesEDepois()
     {
         var (page, handler, _, snackbar, renderizador) = await CriarPaginaAsync(true);
 
         page.OnDeleteButtonClickedAsync(1, "Alimentação");
-        await AguardarFimAsync(renderizador);
+        await AguardarRenderizacaoAsync(renderizador, 3); // inicial, durante a exclusão e depois dela
 
         handler.Verify(h => h.DeleteAsync(It.Is<DeleteCategoryRequest>(r => r.Id == 1)), Times.Once());
         Assert.DoesNotContain(page.Categories, c => c.Id == 1);
         snackbar.Verify(s => s.Add("Categoria Alimentação excluída", Severity.Success, It.IsAny<Action<SnackbarOptions>>(), It.IsAny<string>()), Times.Once());
+    }
+
+    [Fact]
+    public async Task OnDeleteButtonClickedAsync_ExclusaoEmAndamento_BotaoFicaDesabilitadoAteTerminar()
+    {
+        var (page, handler, _, _, renderizador) = await CriarPaginaAsync(true);
+        var pendente = new TaskCompletionSource<Response<Category?>>();
+        handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>())).Returns(pendente.Task);
+
+        page.OnDeleteButtonClickedAsync(1, "Alimentação");
+        await AguardarRenderizacaoAsync(renderizador, 2); // renderização durante a exclusão
+
+        Assert.True(page.IsDeleting(1));
+        Assert.False(page.IsDeleting(2));
+
+        pendente.SetResult(new Response<Category?>(null, 200, "ok"));
+        await AguardarRenderizacaoAsync(renderizador, 3);
+
+        Assert.False(page.IsDeleting(1));
+    }
+
+    [Fact]
+    public async Task OnDeleteAsync_ConfirmacaoRepetidaDuranteAExclusao_ChamaHandlerUmaVez()
+    {
+        var (page, handler, _, snackbar, _) = await CriarPaginaAsync(true);
+        var pendente = new TaskCompletionSource<Response<Category?>>();
+        handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>())).Returns(pendente.Task);
+
+        var primeiro = page.OnDeleteAsync(1, "Alimentação");
+        var segundo = page.OnDeleteAsync(1, "Alimentação");
+
+        Assert.True(segundo.IsCompleted); // ignorado na hora
+        handler.Verify(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>()), Times.Once());
+
+        pendente.SetResult(new Response<Category?>(null, 200, "ok"));
+        await primeiro;
+
+        handler.Verify(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>()), Times.Once());
+        snackbar.Verify(s => s.Add("Categoria Alimentação excluída", Severity.Success, It.IsAny<Action<SnackbarOptions>>(), It.IsAny<string>()), Times.Once());
+    }
+
+    [Fact]
+    public async Task OnDeleteAsync_OutraCategoriaDuranteAExclusao_NaoEIgnorada()
+    {
+        var (page, handler, _, _, _) = await CriarPaginaAsync(true);
+        var pendente = new TaskCompletionSource<Response<Category?>>();
+        handler.Setup(h => h.DeleteAsync(It.Is<DeleteCategoryRequest>(r => r.Id == 1))).Returns(pendente.Task);
+
+        var primeiro = page.OnDeleteAsync(1, "Alimentação");
+        await page.OnDeleteAsync(2, "Transporte");
+
+        handler.Verify(h => h.DeleteAsync(It.Is<DeleteCategoryRequest>(r => r.Id == 2)), Times.Once());
+        pendente.SetResult(new Response<Category?>(null, 200, "ok"));
+        await primeiro;
+    }
+
+    [Fact]
+    public async Task OnDeleteAsync_NovoPedidoDepoisQueOAnteriorTerminou_ChamaHandlerDeNovo()
+    {
+        var (page, handler, _, _, _) = await CriarPaginaAsync(true);
+        handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>()))
+            .ReturnsAsync(new Response<Category?>(null, 500, "falha"));
+
+        await page.OnDeleteAsync(1, "Alimentação");
+        Assert.False(page.IsDeleting(1));
+        await page.OnDeleteAsync(1, "Alimentação");
+
+        handler.Verify(h => h.DeleteAsync(It.Is<DeleteCategoryRequest>(r => r.Id == 1)), Times.Exactly(2));
+    }
+
+    [Fact]
+    public async Task OnDeleteAsync_HandlerLancaExcecao_LiberaOIdParaNovoPedido()
+    {
+        var (page, handler, _, _, _) = await CriarPaginaAsync(true);
+        handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>()))
+            .ThrowsAsync(new HttpRequestException("sem rede"));
+
+        await page.OnDeleteAsync(1, "Alimentação");
+
+        Assert.False(page.IsDeleting(1));
     }
 }
