@@ -312,6 +312,42 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 - [x] Não há alterações fora do escopo.
 - [x] As descobertas foram registradas na mudança, e nenhuma ficou escondida no código.
 
+## D9 — Testes automatizados por nível
+
+**Produzido:**
+- Branch `estudo-d9` (do `3c6b801` ao `4e8aa1e`, mais o do fechamento), cada commit com build sem erros e testes passando.
+- **Unidade e contrato:** 104 testes no `ClaudeStore.Tests` (80 de unidade do D8 e 24 de contrato, com a API em memória, conta real do Identity e falhas simuladas por interceptadores do EF). Pacotes novos, confirmados por você: `Microsoft.AspNetCore.Mvc.Testing` e `Microsoft.EntityFrameworkCore.InMemory` (10.0.16). Uma linha de produção mudou, com a sua aprovação: `IsRelational()` antes de `MigrateAsync()` no `Program.cs`.
+- **Interface:** projeto `ClaudeStore.E2E` (xUnit e Playwright 1.66.1), fora da `ClaudeStore.slnx`, com **24 testes** passando contra o Docker (18 da etapa A, 6 da etapa B). Trace e screenshot só na falha; modo visível por `E2E_HEADED` e `E2E_SLOWMO`.
+- **Matriz cenário → teste:** `openspec/changes/impedir-exclusao-categoria-com-lancamentos/testes.md` (50 cenários: 44 cobertos, 5 parciais e 1 lacuna justificada, o cenário 42).
+- **Cobertura:** 98,7% das linhas novas ou alteradas (76 de 77), medida localmente; a única linha descoberta é o `MigrateAsync()` da inicialização (`estudo/d9/02-cobertura.md`).
+- Evidências em `estudo/d9/` (01 a 05 e o print do bloqueio na tela). `tasks.md`: 43 das 56 tarefas marcadas.
+
+**Como foi:**
+- **Contrato:** o `WebApplicationFactory` usa o tipo `ApiConfiguration` da API como marcador (evita ambiguidade com o `Program` do Web) e o ambiente `Testing`. Os cenários de falha inesperada (500 com registro) e de violação de chave estrangeira (23503, vira 409 sem registro de falha) são simulados por interceptadores do EF.
+- **Interface:** a conta de teste é gerada em cada teste, o login passa pela tela e os dados são semeados pela API. O service worker da Web é bloqueado no contexto do teste, porque ele repete toda chamada e esconderia o DELETE da interceptação.
+- **Falhas reais:** os 3 testes da etapa B param a API ou o banco com `docker compose stop` (nunca `down -v`), religam no `finally` e esperam a aplicação voltar. Com o banco parado, o teste exige que o DELETE receba 500, e a tela mostra só a mensagem genérica.
+- **Prova de mutação:** a tela foi estragada de propósito (409 tratado como 200, o defeito original). Os 6 testes de bloqueio falharam; depois de restaurar e reconstruir a Web, as 24 passaram, também no modo escondido.
+- **Tela que parecia mentir:** você viu, na tela, a exclusão anunciada sem acontecer. Depois de reconstruir o Docker e recarregar a Web (Ctrl+F5), o bloqueio funcionou (descoberta 21, com o print). Causa provável, não confirmada: versão antiga da tela.
+- **Dois DELETEs por clique:** o segundo HAR mostrou que cada par é a chamada da página e a do service worker; há um só pedido real por clique (descoberta 20, reforçada).
+
+**Erros e ajustes:** nenhuma falha de teste nesta etapa; os testes passaram de primeira, o que é a razão da prova de mutação. O texto da matriz foi corrigido duas vezes (contagem de lacunas e uma afirmação indevida sobre `DateTimeExtensionsTests`). Você apontou que eu estava fazendo o trabalho sem subagentes; passei a delegar (Opus para contrato e Playwright, Sonnet para a cobertura e o teste do 23503).
+
+**Forma de trabalho:** orquestrador com subagentes; eu revisei tudo o que voltou. Os comandos de `dotnet`, Docker, commit e push foram rodados pelo desenvolvedor (o último push a pedido, por mim).
+
+**Pendências:**
+- A medição de cobertura "na esteira" não existe: o repositório não tem pipeline. Fica registrada a medição local.
+- Desempenho (k6): sem requisito de desempenho na especificação, nada a testar.
+- A prova de mutação cobriu só os testes de bloqueio; os 18 outros de interface e os de contrato não foram estragados de propósito. O TEST-3 (testes antes do código, falhando) não foi refeito no D9, porque o código já existia desde o D8.
+- A 7.10 (E2E como verificação final), os roteiros do grupo 8 (8.1 a 8.6, com a 1.2b e a 1.4), a 9.1b, 9.2, 9.3 e 9.5 ficam para o D10; a mudança ainda não está finalizada.
+- O status exato de uma chamada sem login (302 ou 401) não foi registrado; os testes de contrato aceitam os dois.
+
+## Antes de avançar (D9) — conferir você mesmo
+
+- [x] Cada cenário tem ao menos um teste, e os cenários de interface têm teste Playwright. (44 cobertos; 5 parciais e a lacuna do cenário 42 estão justificados em `testes.md`.)
+- [ ] A cobertura do código novo é de 80% ou mais e está medida na esteira. (98,7%, mas medida localmente: não há esteira.)
+- [x] Os requisitos de desempenho têm resultado de teste comparado à meta. (Não há requisito de desempenho; não se aplica.)
+- [ ] Os testes falham quando o comportamento é violado. (Provado só nos testes de bloqueio; os demais passaram sem mutação.)
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
@@ -324,3 +360,4 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 | 18/12/2026 · D6 | PO e arquiteto | Confirmado pelo desenvolvedor em 21/12/2026: leituras do D6 (ver o guia do curso). | Mapa de impacto, alternativas e decisões em `estudo/d6/`; `design.md`, `tasks.md` (44 tarefas) e ADRs 0001 a 0004; três revisões do Gate 2 em contexto separado. Evidência: pasta da mudança, `docs/adr/` e seção "D6" deste diário. | Gate 2 aprovado com ressalvas pelo PO em 18/12/2026. Spec alterada depois do Gate 1 (erro completo), aceita. Demandas separadas em `estudo/d6/04-demandas-separadas.md`. Próxima ação: D7. |
 | 18/12/2026 · D7 | Desenvolvedor e PO | Confirmado pelo desenvolvedor em 21/12/2026: Árvores de trabalho do Git e Anexo B, etapa 3. | `tasks.md` revisado (56 tarefas), análise e mapa de dependências em `estudo/d7/`. Evidência: pasta da mudança, `estudo/d7/` e seção "D7" deste diário. | Sete decisões do PO (D7-1 a D7-7). Sem teste de carga (sem requisito de desempenho). Próxima ação: D8. |
 | 21/12/2026 · D8 | Desenvolvedor | Confirmado pelo desenvolvedor em 21/12/2026: Anexo C (testes de caracterização), Anexo B etapa 4, Fluxos comuns do Claude Code e Pro Git. | Implementação dos grupos 1 a 6 da mudança em 14 commits; 80 testes passando; migration reversível ensaiada no Docker. Evidência: `estudo/d8/` (01 a 09), `tasks.md` (33 de 56 marcadas) e seção "D8" deste diário. | 19 descobertas, nenhuma contradiz a spec. Pendentes: grupo 7 (Playwright), grupo 8 (roteiros), 1.2b, 9.1b, 9.2, 9.3 e 9.5. Avisos NuGet logo depois. Próxima ação: D9. |
+| 21/12/2026 · D9 | Desenvolvedor | A confirmar: Anexo C (critérios de passagem até a matriz), boas práticas do Playwright, visualizador de traces, documentação do k6 e teste de caracterização. | 104 testes de unidade e contrato, 24 testes Playwright, matriz cenário → teste e cobertura de 98,7% (local). Evidência: `estudo/d9/` (01 a 05), `testes.md`, `tasks.md` (43 de 56 marcadas) e seção "D9" deste diário. | Prova de mutação nos testes de bloqueio. Sem esteira e sem requisito de desempenho. 2 itens do "Antes de avançar" ficam desmarcados. Pendentes: 7.10, grupo 8, 1.2b, 9.1b, 9.2, 9.3 e 9.5. Próxima ação: D10. |
