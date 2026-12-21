@@ -28,8 +28,21 @@ public class CategoryHandler(IHttpClientFactory httpClientFactory) : ICategoryHa
     public async Task<Response<Category?>> DeleteAsync(DeleteCategoryRequest request)
     {
         var result = await _client.DeleteAsync($"v1/categories/{request.Id}");
-        return await result.Content.ReadFromJsonAsync<Response<Category?>>()
-               ?? new Response<Category?>(null, 400, "Falha ao remover categoria");
+
+        // Só a exclusão usa o status HTTP real (decisão B1): 200, 409, 400 e 500 viram Response;
+        // qualquer outro status (401, 404, 302 seguido etc.) é resposta inesperada e vira exceção,
+        // que a tela trata com a mensagem genérica de comunicação.
+        var status = (int)result.StatusCode;
+        if (status is not (200 or 409 or 400 or 500))
+            throw new HttpRequestException(
+                $"Resposta inesperada ao excluir a categoria: {status}", null, result.StatusCode);
+
+        // Corpo ilegível, vazio ou que não é JSON (ex.: HTML de redirecionamento) lança exceção.
+        var body = await result.Content.ReadFromJsonAsync<Response<Category?>>()
+                   ?? throw new InvalidOperationException("Resposta da exclusão sem corpo.");
+
+        // O Code do corpo é ignorado (não tem setter na desserialização); vale o status HTTP.
+        return new Response<Category?>(status == 200 ? body.Data : null, status, body.Message);
     }
 
     public async Task<Response<Category?>> GetByIdAsync(GetByIdCategoryRequest request)
