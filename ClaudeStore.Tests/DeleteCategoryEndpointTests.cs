@@ -31,6 +31,28 @@ public class DeleteCategoryEndpointTests
         return handler;
     }
 
+    [Theory]
+    [InlineData("42", 42)]
+    [InlineData("abc", 0)]
+    [InlineData(null, 0)]
+    public async Task HandleAsync_ClaimNameIdentifier_PreencheUserNumericId(string? claim, long esperado)
+    {
+        var claims = new List<Claim> { new(ClaimTypes.Name, "a@b.com") };
+        if (claim is not null) claims.Add(new Claim(ClaimTypes.NameIdentifier, claim));
+        var usuario = new ClaimsPrincipal(new ClaimsIdentity(claims, "teste"));
+        DeleteCategoryRequest? capturado = null;
+        var handler = new Mock<ICategoryHandler>();
+        handler.Setup(h => h.DeleteAsync(It.IsAny<DeleteCategoryRequest>()))
+            .Callback<DeleteCategoryRequest>(r => capturado = r)
+            .ReturnsAsync(new Response<Category?>(null, 200, "ok"));
+
+        await DeleteCategoryEndpoint.HandleAsync(handler.Object, 1, usuario);
+
+        Assert.NotNull(capturado);
+        Assert.Equal(esperado, capturado!.UserNumericId);
+        Assert.Equal("a@b.com", capturado.UserId);
+    }
+
     [Fact]
     public async Task HandleAsync_HandlerComSucesso_Retorna200ComOResponseDoHandler()
     {
