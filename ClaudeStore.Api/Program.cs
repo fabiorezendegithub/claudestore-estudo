@@ -21,7 +21,8 @@ for (var attempt = 1; ; attempt++)
     {
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.MigrateAsync();
+        if (db.Database.IsRelational())
+            await db.Database.MigrateAsync();
         break;
     }
     catch (Exception ex) when (attempt < 30)
