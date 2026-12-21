@@ -16,7 +16,10 @@ public class DeleteCategoryEndpoint : IEndpoint
             .WithSummary("Deleta uma categoria existente")
             .WithDescription("Deleta uma categoria existente")
             .WithOrder(3)
-            .Produces<Response<Category?>>();
+            .Produces<Response<Category?>>()
+            .Produces<Response<Category?>>(StatusCodes.Status409Conflict)
+            .Produces<Response<Category?>>(StatusCodes.Status400BadRequest)
+            .Produces<Response<Category?>>(StatusCodes.Status500InternalServerError);
     }
 
     internal static async Task<IResult> HandleAsync(
@@ -33,9 +36,14 @@ public class DeleteCategoryEndpoint : IEndpoint
 
         var result = await handler.DeleteAsync(request);
 
-        return result.IsSuccess
-            ? TypedResults.Ok(result)
-            : TypedResults.BadRequest(result);
+        // Só a exclusão de categoria usa o status HTTP real (decisão C); qualquer outro código vira 500.
+        return result.Code switch
+        {
+            200 => TypedResults.Ok(result),
+            409 => TypedResults.Conflict(result),
+            400 => TypedResults.BadRequest(result),
+            _ => TypedResults.Json(result, statusCode: StatusCodes.Status500InternalServerError)
+        };
     }
 
     private static long ReadNumericId(ClaimsPrincipal user)
