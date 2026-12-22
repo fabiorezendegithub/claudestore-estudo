@@ -10,13 +10,14 @@ Solução `ClaudeStore.slnx`; os 4 projetos usam `net10.0`, nullable reference t
 - `ClaudeStore.Api/`: Minimal API, EF Core (Npgsql), Identity e migrations. Regras em `ClaudeStore.Api/Data/CLAUDE.md` e `ClaudeStore.Api/Data/Mappings/CLAUDE.md`
 - `ClaudeStore.Web/`: Blazor WebAssembly (MudBlazor)
 - `ClaudeStore.Tests/`: xUnit e Moq
+- `ClaudeStore.E2E/`: testes de interface (xUnit e Playwright), **fora da solução**: `dotnet build` e `dotnet test` não o compilam nem o rodam. Ver `ClaudeStore.E2E/LEIAME.md`
 - `openspec/`: mudanças em `changes/`, especificações vigentes em `specs/`
 - `docs/vocabulario.md`: termos das linhas "Regra:" das especificações (no negócio, `Transaction` é **lançamento**)
 - `estudo/` e `study-log.md`: evidências e diário do curso de SDD
 
 ## Comandos
 
-O que foi testado nesta máquina, e com qual resultado, está em `estudo/d5/01-mapa-de-comandos.md`.
+O que foi testado nesta máquina, e com qual resultado, está em `estudo/d5/01-mapa-de-comandos.md`. Os testes E2E foram rodados depois, em 22/12/2026, com 24 de 24 aprovados (`estudo/d10/e2e-7.10-resultado.txt`).
 
 ```bash
 dotnet restore
@@ -29,6 +30,17 @@ dotnet run --project ClaudeStore.Api         # não verificado; exige PostgreSQL
 dotnet run --project ClaudeStore.Web         # não verificado; exige a API no ar
 docker compose down                          # não verificado
 ```
+
+Testes E2E (Playwright), na raiz do repositório e com o Docker no ar:
+
+```bash
+dotnet build ClaudeStore.E2E
+pwsh ClaudeStore.E2E/bin/Debug/net10.0/playwright.ps1 install chromium   # uma vez; baixa o Chromium
+docker compose up --build -d                                             # antes: sem .env e sem ConnectionStrings__DefaultConnection na sessão
+dotnet test ClaudeStore.E2E
+```
+
+Alguns testes param e religam os contêineres `api` e `postgres`: não rode com a aplicação em uso. Se a execução for interrompida, religue com `docker compose start`.
 
 Portas: Web `http://localhost:5000`, API `http://localhost:5500` (Swagger em `/swagger`, só em Development), PostgreSQL `localhost:5432`.
 
@@ -64,6 +76,7 @@ Uma mudança só está **finalizada** quando:
 
 - `dotnet build` termina com 0 erros;
 - `dotnet test` passa;
+- os testes E2E (`dotnet test ClaudeStore.E2E`, com o Docker no ar) foram rodados e passam, com o resultado guardado em `estudo/`, se a mudança tiver cenários observáveis na interface; o `dotnet test` da solução não os roda (`docs/adr/0003-testes-de-interface-com-playwright-fora-do-dotnet-test.md`);
 - `openspec validate <mudança> --strict` passa, se houver mudança OpenSpec;
 - a documentação afetada está atualizada;
 - o diff não tem segredo (senha, token ou connection string real).
