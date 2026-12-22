@@ -393,6 +393,12 @@ Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 - `dotnet format --verify-no-changes` nos arquivos alterados: só um erro antigo (`CategoryHandler.cs`, linha 46, fora do trecho mudado), sem erro novo (`estudo/d11/format.txt`). `openspec validate --strict` passou.
 - A primeira execução da corrida teve 18 falhas porque os contêineres ainda eram os do D10, sem `--build`; o arquivo de evidência foi sobrescrito pela execução seguinte.
 
+**Verificação (22/12/2026):** `/openspec-verify-change` sem problema crítico nem aviso: 22 de 22 tarefas, 3 requisitos e 13 cenários com teste. Limites: a revisão foi feita por quem coordenou o subagente que escreveu o código, e a contagem que falha ou dá 0 só foi testada com simulação. Duas sugestões: o `CLAUDE.md` ainda cita 24 testes E2E (hoje são 29); o cenário do lançamento que sai da categoria é simulado pela contagem 0.
+
+**Aceite do PO (22/12/2026):** mudança `informar-quantidade-no-bloqueio-de-categoria` **aceita**.
+
+**Arquivamento (22/12/2026):** mudança sincronizada e arquivada em `openspec/changes/archive/2026-12-22-informar-quantidade-no-bloqueio-de-categoria/`. A especificação vigente passou de 15 requisitos e 51 cenários para 16 e 59, sem perder nenhum. As duas mudanças (D10 e D11) ficam preservadas no arquivo.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
