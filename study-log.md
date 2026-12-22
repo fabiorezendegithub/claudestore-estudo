@@ -376,6 +376,14 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 
 Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 
+## D11 — Evolução da especificação e mudança de requisito
+
+**Leitura:** Anexo B, etapa 5, confirmada pelo desenvolvedor em 22/12/2026.
+
+**Decisão do PO (22/12/2026):** a mensagem de bloqueio da exclusão de categoria passa a informar **quantos lançamentos** a categoria possui. Como a mudança do D10 já foi arquivada, a alteração será uma mudança nova, com o requisito em `MODIFIED`.
+
+**Aprovação da proposta (22/12/2026, PO):** mudança `informar-quantidade-no-bloqueio-de-categoria` aprovada, com o requisito novo e os quatro pontos: sem número quando a contagem der 0 ou falhar (mantendo o 409, sem registro de falha), a mensagem já exibida não se atualiza, e o número vai sem separador de milhar. Base legal para mostrar a quantidade ao dono: ponto em aberto.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
