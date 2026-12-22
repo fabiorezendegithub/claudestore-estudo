@@ -1,6 +1,6 @@
 # ADR 0003 — Testes de interface com Playwright, fora do `dotnet test`
 
-- **Status:** proposta (17/12/2026), até a aprovação do Gate 2 da mudança de origem
+- **Status:** aceita no Gate 2 da mudança de origem, aprovado pelo PO em 18/12/2026 (`study-log.md`, D6); proposta em 17/12/2026
 - **Origem:** decisão G (complemento de F, decisão do PO) da mudança `impedir-exclusao-categoria-com-lancamentos` (`estudo/d6/03-decisoes-do-po.md`)
 
 ## Contexto
@@ -34,3 +34,8 @@ Alternativas descartadas:
 ## Condição de revisão
 
 Rever se os testes E2E se mostrarem instáveis ou lentos demais para rodar antes de cada finalização, se o pacote ou a instalação dos navegadores for negada, ou no D9 (incluir o E2E no CI).
+
+## Atualização (22/12/2026)
+
+- O projeto `ClaudeStore.E2E`, o pacote do Playwright e o navegador foram instalados e usados nesta máquina: 24 testes, 24 aprovados, contra a aplicação no Docker (`estudo/d10/e2e-7.10-resultado.txt`).
+- O trace só é gravado quando um teste falha; por isso essa execução não tem trace (`estudo/d10/e2e-7.10-nota.md`).

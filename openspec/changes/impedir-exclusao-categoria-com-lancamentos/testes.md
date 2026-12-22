@@ -1,6 +1,6 @@
 # Matriz cenário → teste
 
-Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/2026, com 104 testes passando (80 de unidade e 24 de contrato). Cobre os 15 requisitos e os 50 cenários de `specs/categorias/exclusao-de-categoria/spec.md`.
+Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/2026, com 104 testes passando (80 de unidade e 24 de contrato). Cobre os 15 requisitos e os 50 cenários de `specs/categorias/exclusao-de-categoria/spec.md`. Atualizada em 22/12/2026 (D10) com a execução do Playwright (24 de 24, `estudo/d10/e2e-7.10-resultado.txt`) e os roteiros 8.1 a 8.5 (`estudo/d10/`).
 
 **Níveis:** U = unidade (xUnit, sem banco), C = contrato da API, I = interface (Playwright), M = roteiro manual no Docker.
 
@@ -18,22 +18,22 @@ Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/202
 - `M` = `EmailMaskTests`
 - `H` = `CategoryHandlerDeleteAsyncBancoInalcancavelTests`
 
-**Planejado:** números do `tasks.md` (7.x = Playwright, 8.x = roteiro manual) ou "contrato D9" (testes novos do D9, ainda sem tarefa própria).
+**Planejado:** números do `tasks.md` (7.x = Playwright, 8.x = roteiro manual) ou "contrato D9" (testes novos do D9, ainda sem tarefa própria). As tarefas 7.x e 8.x citadas na coluna já foram executadas (22/12/2026). Os testes de nível I ficam em `ClaudeStore.E2E/` e são citados pelo nome da classe.
 
 | # | Requisito → cenário | Teste existente (nível) | Situação | Planejado |
 |---|---|---|---|---|
 | 1 | Bloqueio → 1 lançamento antigo recebe bloqueio | `DeleteCategoryContratoTests` `Delete_CategoriaComUmLancamentoAntigo_Retorna409EMantemCategoria` (C) | Coberto | 7.4, 8.1 |
 | 2 | Bloqueio → lançamento sem data de pagamento | `DeleteCategoryContratoTests` `Delete_CategoriaComSaqueSemDataDePagamento_Retorna409EMantemCategoria` (C) | Coberto | 8.1 |
 | 3 | Bloqueio → depósito com recebimento futuro | `DeleteCategoryContratoTests` `Delete_CategoriaComDepositoDeRecebimentoFuturo_Retorna409EMantemCategoria` (C) | Coberto | 8.1 |
-| 4 | Bloqueio → categoria que perdeu o único lançamento | `DeleteCategoryContratoTests` `Delete_CategoriaQuePerdeuOUnicoLancamento_Retorna200EExclui` (C) | Coberto | 7.5, 8.2 |
+| 4 | Bloqueio → categoria que perdeu o único lançamento | `DeleteCategoryContratoTests` `Delete_CategoriaQuePerdeuOUnicoLancamento_Retorna200EExclui` (C) | Coberto | 7.5, 8.1 |
 | 5 | Sem lançamentos → categoria vazia é excluída | `E` repassa o 200 do handler simulado (U); `DeleteCategoryContratoTests` `Delete_CategoriaVazia_Retorna200ESaiDaListaDoDono` (C) | Coberto | 7.5, 8.2 |
 | 6 | Sem lançamentos → categoria esvaziada | `DeleteCategoryContratoTests` `Delete_CategoriaEsvaziada_Retorna200EExclui` (C) | Coberto | 7.5, 8.2 |
-| 7 | Mensagem de bloqueio → informa a mensagem | `P` `Codigo409_MostraMensagemDeBloqueio...` (U); o texto montado pelo handler da API não tem teste | Parcial | contrato D9, 7.4 |
-| 8 | Mensagem de bloqueio → não mostra a genérica | `P` `Codigo409_...` (U) | Parcial | 7.4 |
-| 9 | Mensagem de bloqueio → exclusão concluída não mostra a de bloqueio | `P` `Codigo200_RemoveDaLista...` (U) | Parcial | 7.5 |
+| 7 | Mensagem de bloqueio → informa a mensagem | `P` `Codigo409_MostraMensagemDeBloqueio...` (U); `BloqueioDaExclusaoTests` "Bloqueio informa a mensagem de bloqueio" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | contrato D9, 7.4 |
+| 8 | Mensagem de bloqueio → não mostra a genérica | `P` `Codigo409_...` (U); `BloqueioDaExclusaoTests` "Bloqueio não mostra a mensagem genérica de falha" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.4 |
+| 9 | Mensagem de bloqueio → exclusão concluída não mostra a de bloqueio | `P` `Codigo200_RemoveDaLista...` (U); `ExclusaoConcluidaTests` "Exclusão concluída não mostra a mensagem de bloqueio" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.5 |
 | 10 | Preservação → exclusão não afeta outra categoria | `DeleteCategoryContratoTests` `Delete_CategoriaVaziaComOutraCategoriaComLancamentos_MantemOsLancamentosDaOutra` (C) | Coberto | 8.2 |
 | 11 | Preservação → bloqueio preserva os lançamentos | `DeleteCategoryContratoTests` `Delete_CategoriaComTresLancamentos_PreservaLancamentosComOsMesmosValores` (C) | Coberto | 8.1 |
-| 12 | Preservação → lançamento registrado durante a exclusão | `DeleteCategoryContratoTests` `Delete_ViolacaoDeChaveEstrangeiraNaExclusao_Retorna409SemRegistroDeFalha` (C, só o ramo de segurança; o `23503` é simulado) | Parcial | 8.4 (a corrida real só o PostgreSQL reproduz) |
+| 12 | Preservação → lançamento registrado durante a exclusão | `DeleteCategoryContratoTests` `Delete_ViolacaoDeChaveEstrangeiraNaExclusao_Retorna409SemRegistroDeFalha` (C, só o ramo de segurança; o `23503` é simulado). Corrida real no roteiro (M) `estudo/d10/roteiro-8.4-resultado.md`, sem falhas | Parcial | 8.4 (a corrida real só o PostgreSQL reproduz) |
 | 13 | Dono → exclui a própria categoria vazia | `E` `UsuarioComName_PreencheUserIdComIdentityName` (U); `DeleteCategoryContratoTests` `Delete_DonoComCategoriaVazia_ExcluiACategoria` (C) | Coberto | 8.3 |
 | 14 | Dono → outro usuário, categoria com lançamentos | `DeleteCategoryContratoTests` `Delete_OutroUsuarioComCategoriaComLancamentos_Retorna400NaoEncontradaEMantemTudo` (C) | Coberto | 8.3 |
 | 15 | Dono → outro usuário, categoria vazia | `DeleteCategoryContratoTests` `Delete_OutroUsuarioComCategoriaVazia_Retorna400NaoEncontradaEMantemCategoria` (C) | Coberto | 8.3 |
@@ -57,13 +57,13 @@ Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/202
 | 33 | Genérica na comunicação → servidor indisponível | `W` `FalhaDeComunicacao_Propaga...`, `TempoEsgotado_...`; `P` `HandlerLancaExcecao_...` (U) | Coberto | 7.9a |
 | 34 | Genérica na comunicação → sem conexão | `W` `FalhaDeComunicacao_...`; `P` `HandlerLancaExcecao_...` (U) | Coberto | 7.9b |
 | 35 | Genérica na comunicação → sessão expirada | `W` `SessaoExpirada404SemCorpo_LancaHttpRequestException` (U) | Coberto | 7.9b |
-| 36 | Genérica na comunicação → pedido processado não é falha | `W` `Status409400Ou500_DevolveCode...` (U) | Parcial | 7.6 |
+| 36 | Genérica na comunicação → pedido processado não é falha | `W` `Status409400Ou500_DevolveCode...` (U); `DuasAbasTests` "Pedido processado pelo servidor não é tratado como falha de comunicação" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.6 |
 | 37 | Sem detalhe técnico → falha inesperada sem detalhe | `H` (texto fixo, `Errors` e `Data` nulos); `E` `RespostaDeFalha_RepassaSemAcrescentarDetalheTecnico` (U); `DeleteCategoryContratoTests` `Delete_BancoRecusaConexao_Retorna500SemDetalheTecnico` (C) | Coberto | 8.5 |
 | 38 | Sem detalhe técnico → bloqueio traz só a mensagem de bloqueio | `DeleteCategoryContratoTests` `Delete_CategoriaComLancamentos_CorpoTrazSomenteAMensagemDeBloqueio` (C) | Coberto | — |
 | 39 | Registro de falha → falha inesperada é registrada | `H` (`Write` uma vez), `F` `Write_FalhaInesperada_...` (U) | Coberto | 8.5 |
 | 40 | Registro de falha → horário local registrado em UTC | `F` `Write_RelogioComHorarioLocalDeBrasilia_...` (U) | Coberto | — |
 | 41 | Registro de falha → bloqueio não gera registro | `DeleteCategoryContratoTests` `Delete_CategoriaComLancamentos_NaoGeraRegistroDeFalha` (C) | Coberto | 8.1 |
-| 42 | Registro de falha → falha de comunicação não exige registro | nenhum (o servidor nem recebe o pedido) | Lacuna | justificar no D9 |
+| 42 | Registro de falha → falha de comunicação não exige registro | nenhum (o servidor nem recebe o pedido) | Lacuna | sem teste nem passo manual; por construção (5.2c), `estudo/d10/roteiro-8.6-interface.md` |
 | 43 | Sem dados pessoais → identifica o usuário pelo número interno | `F` `Write_UsuarioComEmail_...`; `E` `ClaimNameIdentifier_PreencheUserNumericId` (U) | Coberto | 8.5 |
 | 44 | Sem dados pessoais → sem valores de lançamentos | `F` `Write_QualquerFalha_TemSomenteOsCamposProprios...` (U) | Coberto | — |
 | 45 | Sem dados pessoais → texto com nome e valor é mantido | `F` `Write_ErroComNomeEValor_...`; `M` `TextoComNomeEValor_...` (U) | Coberto | — |
@@ -77,17 +77,17 @@ Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/202
 
 | Situação | Cenários |
 |---|---|
-| Coberto | 44 |
-| Parcial | 5 |
+| Coberto | 48 |
+| Parcial | 1 |
 | Lacuna | 1 |
 | **Total** | **50** |
 
 ## O que a matriz mostra
 
-1. **As lacunas do D8 foram fechadas pelos testes de contrato** (24 testes em `ClaudeStore.Tests/Contrato/`, API em memória com autenticação real do Identity). Passaram de 18 lacunas e 8 parciais para 1 lacuna e 5 parciais.
-2. **Ainda parciais (7, 8, 9, 12 e 36):** 7, 8, 9 e 36 são de tela. Têm teste de unidade da página, e o Playwright (7.4 a 7.6) prova o texto no navegador.
-3. **O 12 (corrida) tem só o ramo de segurança testado**, com o `23503` simulado por interceptador. A corrida real só o PostgreSQL reproduz, e fica no roteiro 8.4.
-4. **O cenário 42 não tem teste** porque, quando a falha é de comunicação, o servidor nem recebe o pedido. Fica como justificativa, sem teste.
-5. **No cenário 37, a recusa do banco é simulada** (interceptador de teste). A prova com o banco parado de verdade fica no roteiro 8.5.
+1. **As lacunas do D8 foram fechadas pelos testes de contrato** (24 testes em `ClaudeStore.Tests/Contrato/`, API em memória com autenticação real do Identity). Passaram de 18 lacunas e 8 parciais para 1 lacuna e 5 parciais (D9). No D10, ficou 1 lacuna e 1 parcial.
+2. **7, 8, 9 e 36 passaram a cobertos no D10:** são de tela e, além do teste de unidade, o Playwright (7.4 a 7.6) provou o texto no navegador (`estudo/d10/e2e-7.10-resultado.txt`).
+3. **O 12 (corrida) continua parcial:** o teste automatizado cobre só o ramo de segurança, com o `23503` simulado por interceptador. A corrida real, que só o PostgreSQL reproduz, foi executada no roteiro 8.4 (corrida forçada com 409 e 30 repetições: 16 bloqueios, 14 exclusões, 0 finais não aceitos). Pela legenda, roteiro manual não conta como teste automatizado.
+4. **O cenário 42 não tem teste** porque, quando a falha é de comunicação, o servidor nem recebe o pedido. Fica como justificativa, sem teste: o `IFailureLog` só é chamado no `catch` geral do handler da API (`estudo/d10/roteiro-8.6-interface.md`).
+5. **No cenário 37, a recusa do banco é simulada** (interceptador de teste). A prova com o banco parado de verdade foi feita no roteiro 8.5 (500 sem detalhe técnico, `estudo/d10/roteiro-8.5-resultado.md`).
 6. **Não há requisito de desempenho** nesta mudança, então não há teste de carga (k6).
 7. **Testes sem cenário próprio** (testes de caracterização do D8): `ResponseTests` e `ForeignKeyViolationTests`, que protegem o `Response<T>` e a detecção do `23503`, sobre os quais se apoiam os cenários 11 e 25. O `DateTimeExtensionsTests` é do código legado e não tem relação com esta mudança.

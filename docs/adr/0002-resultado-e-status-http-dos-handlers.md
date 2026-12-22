@@ -1,6 +1,6 @@
 # ADR 0002 — Resultado e status HTTP dos handlers
 
-- **Status:** proposta (17/12/2026), até a aprovação do Gate 2 da mudança de origem; com pendência (B2)
+- **Status:** aceita no Gate 2 da mudança de origem, aprovado pelo PO em 18/12/2026 (`study-log.md`, D6); proposta em 17/12/2026; com pendência (B2)
 - **Origem:** decisões B1 e C1 da mudança `impedir-exclusao-categoria-com-lancamentos` (`estudo/d6/03-decisoes-do-po.md`)
 
 ## Contexto
