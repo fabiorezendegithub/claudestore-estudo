@@ -399,6 +399,14 @@ Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 
 **Arquivamento (22/12/2026):** mudança sincronizada e arquivada em `openspec/changes/archive/2026-12-22-informar-quantidade-no-bloqueio-de-categoria/`. A especificação vigente passou de 15 requisitos e 51 cenários para 16 e 59, sem perder nenhum. As duas mudanças (D10 e D11) ficam preservadas no arquivo.
 
+## Antes de avançar (D11) — conferir você mesmo
+
+- [x] Nenhuma mudança foi feita diretamente no código. (A proposta aprovada, commit `2080a82`, veio antes da implementação.)
+- [x] O histórico das duas mudanças está preservado em `openspec/changes/archive/`.
+- [x] Especificação, testes e comportamento final estão coerentes. (16 requisitos; 150 testes e 29 E2E aprovados; corrida no banco real com "1 lançamento".)
+
+Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
@@ -413,3 +421,4 @@ Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 | 21/12/2026 · D8 | Desenvolvedor | Confirmado pelo desenvolvedor em 21/12/2026: Anexo C (testes de caracterização), Anexo B etapa 4, Fluxos comuns do Claude Code e Pro Git. | Implementação dos grupos 1 a 6 da mudança em 14 commits; 80 testes passando; migration reversível ensaiada no Docker. Evidência: `estudo/d8/` (01 a 09), `tasks.md` (33 de 56 marcadas) e seção "D8" deste diário. | 19 descobertas, nenhuma contradiz a spec. Pendentes: grupo 7 (Playwright), grupo 8 (roteiros), 1.2b, 9.1b, 9.2, 9.3 e 9.5. Avisos NuGet logo depois. Próxima ação: D9. |
 | 21/12/2026 · D9 | Desenvolvedor | Confirmado pelo desenvolvedor em 22/12/2026: Anexo C (critérios de passagem até a matriz), boas práticas do Playwright, visualizador de traces, documentação do k6 e teste de caracterização. | 104 testes de unidade e contrato, 24 testes Playwright, matriz cenário → teste e cobertura de 98,7% (local). Evidência: `estudo/d9/` (01 a 05), `testes.md`, `tasks.md` (43 de 56 marcadas) e seção "D9" deste diário. | Prova de mutação nos testes de bloqueio. Sem esteira e sem requisito de desempenho. "Antes de avançar" marcado pelo desenvolvedor em 22/12/2026, com as ressalvas anotadas nos itens. Pendentes: 7.10, grupo 8, 1.2b, 9.1b, 9.2, 9.3 e 9.5. Próxima ação: D10. |
 | 22/12/2026 · D10 | PO (aceite) e desenvolvedor | Confirmado pelo desenvolvedor em 22/12/2026: revisão com agente independente, `verify` e `archive`, Anexo B etapa 4 e matriz no Anexo C. | Roteiros no Docker, verificação OpenSpec, revisão independente, relatório de aceite e arquivamento. 138 testes e 24 Playwright. Evidência: `estudo/d10/`, `openspec/specs/` e seção "D10" deste diário. | Aceito com ressalvas pelo PO em 22/12/2026. PR aberto em `estudo-d10` (claudestore-estudo, número 1). Próximas ações: merge e D11. |
+| 22/12/2026 · D11 | PO (decisão e aceite) e desenvolvedor | Confirmado pelo desenvolvedor em 22/12/2026: Anexo B, etapa 5. | Mudança de requisito: o bloqueio informa a quantidade de lançamentos. Proposta, implementação, verificação e arquivamento; 150 testes e 29 Playwright. Evidência: `estudo/d11/`, `openspec/changes/archive/` e seção "D11" deste diário. | Aceito pelo PO em 22/12/2026. Revisão do código sem contexto independente. PR aberto em `estudo-d11` (claudestore-estudo, número 2). Próximas ações: merge e D12. |
