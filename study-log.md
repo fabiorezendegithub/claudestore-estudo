@@ -350,7 +350,29 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 
 ## D10 — Verificação, revisão e arquivamento (Gate 3)
 
+**Produzido:**
+- Branch `estudo-d10`. Roteiros 8.1 a 8.5 no Docker (sem falhas), execução final do Playwright, documentação do projeto E2E e as 56 tarefas marcadas.
+- **Verificação OpenSpec:** 0 CRITICAL, 2 WARNING e 6 SUGGESTION. Os dois WARNING foram tratados: documentos atualizados e máscara de e-mail ampliada.
+- **Revisão independente com SEG-1:** aprovada com ressalvas (0 bloqueadores, 3 relevantes e 10 melhorias), em `estudo/d10/revisao-independente.md`. Corrigidos agora: exclusão simultânea (400 sem registro de falha), SQLSTATE `23001` do PostgreSQL 18, teste da FK `Restrict` e lentidão da máscara. A especificação ganhou uma ressalva e um cenário, por decisão do PO.
+- **Números ao fim:** 138 testes de unidade e contrato, 24 testes Playwright, 98,8% das linhas alteradas cobertas e nenhum pacote vulnerável.
+- **Matriz cenário → teste:** 51 cenários (49 cobertos, 1 parcial e 1 sem teste).
+- **Arquivamento:** mudança em `openspec/changes/archive/2026-12-22-impedir-exclusao-categoria-com-lancamentos/` e especificação vigente em `openspec/specs/categorias/exclusao-de-categoria/spec.md` (15 requisitos).
+- **Demandas separadas:** `estudo/d6/04-demandas-separadas.md`.
+
+**Como foi:**
+- O primeiro 8.5 acusou uma falha que era do próprio script: um tipo de exceção do .NET não grava o marcador de fim. A verificação foi corrigida e o roteiro, executado de novo.
+- A verificação e a revisão foram feitas por subagentes separados. A revisão achou o que a verificação não apontou como relevante, como a falta de teste automático da FK `Restrict`.
+- A suspeita sobre o PostgreSQL 18 foi confirmada nas notas oficiais da versão antes de virar correção.
+
 **Aceite do PO (22/12/2026):** mudança `impedir-exclusao-categoria-com-lancamentos` **aceita com ressalvas**, com base no relatório e na matriz (`estudo/d10/relatorio-aceite.md`). Ressalvas: cenário 12 parcial, cenário 42 sem teste, falha antes do handler fora do padrão (demanda 9), roteiros manuais anteriores às últimas correções, sem SAST, DAST e pipeline, e base legal e prazo do registro de falha pendentes (demanda 5).
+
+## Antes de avançar (D10) — conferir você mesmo
+
+- [ ] A revisão foi feita em contexto separado do implementador. (Subagente sem contexto da implementação: `estudo/d10/revisao-independente.md`.)
+- [ ] SAST, SCA e DAST, quando já configurados, estão sem achado crítico ou alto em aberto. (Nenhum dos três está configurado; a configuração é do D12. A consulta simples de pacotes vulneráveis não achou nenhum.)
+- [ ] O aceite, registrado no papel de PO, se baseia no relatório e na matriz. (Aceito com ressalvas em 22/12/2026: `estudo/d10/relatorio-aceite.md`.)
+- [ ] Com ligação ao Azure DevOps, todas as Tasks e histórias da mudança estão fechadas. (Não há ligação; não se aplica.)
+- [ ] A especificação vigente descreve o comportamento entregue. (Com a exceção aceita da demanda 9: falha antes do handler.)
 
 ## Módulos
 
@@ -365,3 +387,4 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 | 18/12/2026 · D7 | Desenvolvedor e PO | Confirmado pelo desenvolvedor em 21/12/2026: Árvores de trabalho do Git e Anexo B, etapa 3. | `tasks.md` revisado (56 tarefas), análise e mapa de dependências em `estudo/d7/`. Evidência: pasta da mudança, `estudo/d7/` e seção "D7" deste diário. | Sete decisões do PO (D7-1 a D7-7). Sem teste de carga (sem requisito de desempenho). Próxima ação: D8. |
 | 21/12/2026 · D8 | Desenvolvedor | Confirmado pelo desenvolvedor em 21/12/2026: Anexo C (testes de caracterização), Anexo B etapa 4, Fluxos comuns do Claude Code e Pro Git. | Implementação dos grupos 1 a 6 da mudança em 14 commits; 80 testes passando; migration reversível ensaiada no Docker. Evidência: `estudo/d8/` (01 a 09), `tasks.md` (33 de 56 marcadas) e seção "D8" deste diário. | 19 descobertas, nenhuma contradiz a spec. Pendentes: grupo 7 (Playwright), grupo 8 (roteiros), 1.2b, 9.1b, 9.2, 9.3 e 9.5. Avisos NuGet logo depois. Próxima ação: D9. |
 | 21/12/2026 · D9 | Desenvolvedor | Confirmado pelo desenvolvedor em 22/12/2026: Anexo C (critérios de passagem até a matriz), boas práticas do Playwright, visualizador de traces, documentação do k6 e teste de caracterização. | 104 testes de unidade e contrato, 24 testes Playwright, matriz cenário → teste e cobertura de 98,7% (local). Evidência: `estudo/d9/` (01 a 05), `testes.md`, `tasks.md` (43 de 56 marcadas) e seção "D9" deste diário. | Prova de mutação nos testes de bloqueio. Sem esteira e sem requisito de desempenho. "Antes de avançar" marcado pelo desenvolvedor em 22/12/2026, com as ressalvas anotadas nos itens. Pendentes: 7.10, grupo 8, 1.2b, 9.1b, 9.2, 9.3 e 9.5. Próxima ação: D10. |
+| 22/12/2026 · D10 | PO (aceite) e desenvolvedor | Pendente de confirmação do desenvolvedor. | Roteiros no Docker, verificação OpenSpec, revisão independente, relatório de aceite e arquivamento. 138 testes e 24 Playwright. Evidência: `estudo/d10/`, `openspec/specs/` e seção "D10" deste diário. | Aceito com ressalvas pelo PO em 22/12/2026. Próximas ações: abrir o PR e seguir para o D11. |
