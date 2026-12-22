@@ -1,6 +1,6 @@
 # Matriz cenário → teste
 
-Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/2026, com 104 testes passando (80 de unidade e 24 de contrato). Cobre os 15 requisitos e os 50 cenários de `specs/categorias/exclusao-de-categoria/spec.md`. Atualizada em 22/12/2026 (D10) com a execução do Playwright (24 de 24, `estudo/d10/e2e-7.10-resultado.txt`) e os roteiros 8.1 a 8.5 (`estudo/d10/`).
+Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/2026, com 104 testes passando (80 de unidade e 24 de contrato). Cobre os 15 requisitos e os 50 cenários de `specs/categorias/exclusao-de-categoria/spec.md`. Atualizada em 22/12/2026 (D10) com a execução do Playwright (24 de 24, `estudo/d10/e2e-7.10-resultado.txt`) e os roteiros 8.1 a 8.5 (`estudo/d10/`). Revisada em 22/12/2026: nível I acrescentado aos cenários 26 a 35, 49 e 50.
 
 **Níveis:** U = unidade (xUnit, sem banco), C = contrato da API, I = interface (Playwright), M = roteiro manual no Docker.
 
@@ -47,16 +47,16 @@ Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/202
 | 23 | Status → bloqueio devolve 409 | `E` `HandlerComBloqueio_Retorna409...` (U); `DeleteCategoryContratoTests` `Delete_CategoriaComLancamentos_Retorna409ENao400` (C) | Coberto | — |
 | 24 | Status → não encontrada devolve 400 | `E` `HandlerComCategoriaNaoEncontrada_Retorna400...` (U); `DeleteCategoryContratoTests` `Delete_CategoriaInexistente_Retorna400NaoEncontrada` (C) | Coberto | — |
 | 25 | Status → falha inesperada devolve 500 | `E` `HandlerComFalhaOuCodigoInesperado_Retorna500...` (U), `H` (U) | Coberto | contrato D9 |
-| 26 | Anúncio → exclusão concluída é anunciada | `P` `Codigo200_RemoveDaListaEAnunciaExcluida` (U) | Coberto | 7.5 |
-| 27 | Anúncio → bloqueio não é anunciado | `P` `Codigo409_...SemAnunciarExclusao` (U) | Coberto | 7.4 |
-| 28 | Anúncio → não encontrada não é anunciada | `P` `Codigo400_...SemAnunciarExclusao` (U) | Coberto | 7.6 |
-| 29 | Anúncio → falha inesperada não é anunciada | `P` `Codigo500OuInesperado_...` (U) | Coberto | 7.9a |
-| 30 | Anúncio → falha de comunicação não é anunciada | `P` `HandlerLancaExcecao_...` (U) | Coberto | 7.9b |
-| 31 | Genérica na falha inesperada → só a genérica | `P` `Codigo500OuInesperado_MostraMensagemGenerica...` (U) | Coberto | 7.9a |
-| 32 | Genérica na falha inesperada → concluída não mostra a genérica | `P` `Codigo200_...` (U) | Coberto | 7.5 |
-| 33 | Genérica na comunicação → servidor indisponível | `W` `FalhaDeComunicacao_Propaga...`, `TempoEsgotado_...`; `P` `HandlerLancaExcecao_...` (U) | Coberto | 7.9a |
-| 34 | Genérica na comunicação → sem conexão | `W` `FalhaDeComunicacao_...`; `P` `HandlerLancaExcecao_...` (U) | Coberto | 7.9b |
-| 35 | Genérica na comunicação → sessão expirada | `W` `SessaoExpirada404SemCorpo_LancaHttpRequestException` (U) | Coberto | 7.9b |
+| 26 | Anúncio → exclusão concluída é anunciada | `P` `Codigo200_RemoveDaListaEAnunciaExcluida` (U); `ExclusaoConcluidaTests` "Exclusão concluída é anunciada" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.5 |
+| 27 | Anúncio → bloqueio não é anunciado | `P` `Codigo409_...SemAnunciarExclusao` (U); `BloqueioDaExclusaoTests` "Bloqueio não é anunciado como exclusão" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.4 |
+| 28 | Anúncio → não encontrada não é anunciada | `P` `Codigo400_...SemAnunciarExclusao` (U); `DuasAbasTests` "Categoria não encontrada não é anunciada como exclusão" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.6 |
+| 29 | Anúncio → falha inesperada não é anunciada | `P` `Codigo500OuInesperado_...` (U); `ContainersParadosTests` "Falha inesperada não é anunciada como exclusão" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.9a |
+| 30 | Anúncio → falha de comunicação não é anunciada | `P` `HandlerLancaExcecao_...` (U); `FalhaDeComunicacaoNoNavegadorTests` "Falha de comunicação não é anunciada como exclusão" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.9b |
+| 31 | Genérica na falha inesperada → só a genérica | `P` `Codigo500OuInesperado_MostraMensagemGenerica...` (U); `ContainersParadosTests` "Falha inesperada mostra somente a mensagem genérica" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.9a |
+| 32 | Genérica na falha inesperada → concluída não mostra a genérica | `P` `Codigo200_...` (U); `ExclusaoConcluidaTests` "Exclusão concluída não mostra a mensagem genérica" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.5 |
+| 33 | Genérica na comunicação → servidor indisponível | `W` `FalhaDeComunicacao_Propaga...`, `TempoEsgotado_...`; `P` `HandlerLancaExcecao_...` (U); `ContainersParadosTests` "Servidor indisponível mostra a mensagem genérica" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.9a |
+| 34 | Genérica na comunicação → sem conexão | `W` `FalhaDeComunicacao_...`; `P` `HandlerLancaExcecao_...` (U); `FalhaDeComunicacaoNoNavegadorTests` "Sem conexão mostra a mensagem genérica" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.9b |
+| 35 | Genérica na comunicação → sessão expirada | `W` `SessaoExpirada404SemCorpo_LancaHttpRequestException` (U); `FalhaDeComunicacaoNoNavegadorTests` "Sessão expirada mostra a mensagem genérica" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.9b |
 | 36 | Genérica na comunicação → pedido processado não é falha | `W` `Status409400Ou500_DevolveCode...` (U); `DuasAbasTests` "Pedido processado pelo servidor não é tratado como falha de comunicação" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.6 |
 | 37 | Sem detalhe técnico → falha inesperada sem detalhe | `H` (texto fixo, `Errors` e `Data` nulos); `E` `RespostaDeFalha_RepassaSemAcrescentarDetalheTecnico` (U); `DeleteCategoryContratoTests` `Delete_BancoRecusaConexao_Retorna500SemDetalheTecnico` (C) | Coberto | 8.5 |
 | 38 | Sem detalhe técnico → bloqueio traz só a mensagem de bloqueio | `DeleteCategoryContratoTests` `Delete_CategoriaComLancamentos_CorpoTrazSomenteAMensagemDeBloqueio` (C) | Coberto | — |
@@ -70,8 +70,8 @@ Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/202
 | 46 | Sem dados pessoais → e-mail vira "***" | `F` `ErroComUmEmail_...`; `M` `TextoComUmEmail_...` (U) | Coberto | — |
 | 47 | Sem dados pessoais → cada e-mail é substituído | `F` `ErroComVariosEmails_...`; `M` `TextoComVariosEmails_...` (U) | Coberto | — |
 | 48 | Sem dados pessoais → erro sem e-mail fica inalterado | `F` `ErroSemEmail_...`; `M` `TextoSemEmail_...` (U) | Coberto | — |
-| 49 | Pedido repetido → confirmação repetida durante a exclusão | `B` `ConfirmacaoRepetidaDuranteAExclusao_ChamaHandlerUmaVez`, `ExclusaoEmAndamento_BotaoFicaDesabilitadoAteTerminar` (U) | Coberto | 7.7 |
-| 50 | Pedido repetido → novo pedido depois que o anterior terminou | `B` `NovoPedidoDepoisQueOAnteriorTerminou_...` (U) | Coberto | 7.7 |
+| 49 | Pedido repetido → confirmação repetida durante a exclusão | `B` `ConfirmacaoRepetidaDuranteAExclusao_ChamaHandlerUmaVez`, `ExclusaoEmAndamento_BotaoFicaDesabilitadoAteTerminar` (U); `PedidoRepetidoTests` "Confirmação repetida durante a exclusão" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.7 |
+| 50 | Pedido repetido → novo pedido depois que o anterior terminou | `B` `NovoPedidoDepoisQueOAnteriorTerminou_...` (U); `PedidoRepetidoTests` "Novo pedido depois que o anterior terminou" (I), aprovado em `estudo/d10/e2e-7.10-resultado.txt` | Coberto | 7.7 |
 
 ## Totais
 
@@ -90,4 +90,4 @@ Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/202
 4. **O cenário 42 não tem teste** porque, quando a falha é de comunicação, o servidor nem recebe o pedido. Fica como justificativa, sem teste: o `IFailureLog` só é chamado no `catch` geral do handler da API (`estudo/d10/roteiro-8.6-interface.md`).
 5. **No cenário 37, a recusa do banco é simulada** (interceptador de teste). A prova com o banco parado de verdade foi feita no roteiro 8.5 (500 sem detalhe técnico, `estudo/d10/roteiro-8.5-resultado.md`).
 6. **Não há requisito de desempenho** nesta mudança, então não há teste de carga (k6).
-7. **Testes sem cenário próprio** (testes de caracterização do D8): `ResponseTests` e `ForeignKeyViolationTests`, que protegem o `Response<T>` e a detecção do `23503`, sobre os quais se apoiam os cenários 11 e 25. O `DateTimeExtensionsTests` é do código legado e não tem relação com esta mudança.
+7. **Testes sem cenário próprio** (testes de caracterização do D8): `ResponseTests` e `ForeignKeyViolationTests`, que protegem o `Response<T>` (apoio ao requisito "Anúncio de exclusão somente quando ela ocorreu", cenários 26 a 30) e a detecção do `23503` (apoio ao cenário 12). Corrigido em 22/12/2026: antes citava os cenários 11 e 25. O `DateTimeExtensionsTests` é do código legado e não tem relação com esta mudança.

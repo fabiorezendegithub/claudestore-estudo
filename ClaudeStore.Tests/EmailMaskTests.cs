@@ -54,4 +54,47 @@ public class EmailMaskTests
 
         Assert.Equal($"Primeira ***{Environment.NewLine}   at Metodo(){Environment.NewLine}Segunda ***.", resultado);
     }
+
+    [Theory]
+    [InlineData("ana@intranet")]
+    [InlineData("ana@açaí.com.br")]
+    [InlineData("joão@exemplo.com")]
+    [InlineData("joa\u0303o@exemplo.com")]
+    [InlineData("ana@ac\u0327ai\u0301.com.br")]
+    [InlineData("d'avila@exemplo.com")]
+    [InlineData("d’avila@exemplo.com")]
+    [InlineData("ana!#$%&'*+-/=?^_`{|}~silva@exemplo.com")]
+    [InlineData("\"ana silva\"@exemplo.com")]
+    [InlineData("ana@[192.168.0.1]")]
+    public void Apply_EmailForaDoFormatoAsciiComum_SubstituiOEnderecoInteiro(string email)
+    {
+        var resultado = EmailMask.Apply($"Falha ao consultar {email}: Connection refused");
+
+        Assert.Equal("Falha ao consultar ***: Connection refused", resultado);
+    }
+
+    [Theory]
+    [InlineData("Key (Email)=('a@b.com') already exists.", "Key (Email)=('***') already exists.")]
+    [InlineData("Key (Email)=(d'avila@intranet) already exists.", "Key (Email)=(***) already exists.")]
+    [InlineData("WHERE u.Email='a@b.com'", "WHERE u.Email='***'")]
+    [InlineData("\"a@b.com\", <c@d>, mailto:e@f.com.", "\"***\", <***>, mailto:***.")]
+    [InlineData("Failed to connect to user@host:5432", "Failed to connect to ***:5432")]
+    public void Apply_EmailCercadoPorPontuacao_MantemOTextoAoRedor(string texto, string esperado)
+    {
+        var resultado = EmailMask.Apply(texto);
+
+        Assert.Equal(esperado, resultado);
+    }
+
+    [Theory]
+    [InlineData("SELECT c.\"Id\" FROM \"Category\" AS c WHERE c.\"Id\" = @__id_0 AND c.\"UserId\"=@p0")]
+    [InlineData("Parameters=[@__id_0='5', @p0='?'], VALUES (@p0, @p1)")]
+    [InlineData("Operadores @ , @> , <@ e @@ sem endereço")]
+    [InlineData("   at Npgsql.NpgsqlCommand.<ExecuteReader>d__1.MoveNext() in C:\\src\\@tipos\\Command.cs:line 10")]
+    public void Apply_ArrobaSemEndereco_DevolveOTextoSemAlteracao(string texto)
+    {
+        var resultado = EmailMask.Apply(texto);
+
+        Assert.Equal(texto, resultado);
+    }
 }

@@ -21,10 +21,10 @@ Guarda: sem prazo, por decisão do PO (17/12/2026).
 ## Consequências
 
 - A máscara fica num ponto só e é testável com xUnit puro; a implementação de `IFailureLog` é testável por unidade com `ILogger` simulado e `TimeProvider` de horário fixo.
-- Handlers que dependem do `AppDbContext` concreto (como o `CategoryHandler` da Api) **não** têm teste automático com Moq: sem provider de banco nos testes, a chamada ao `IFailureLog` é verificada por roteiro manual. Um `AppDbContext` com `UseNpgsql` apontando para host inexistente pode cobrir o caminho de falha de conexão sem Docker (não verificado).
+- Handlers que dependem do `AppDbContext` concreto (como o `CategoryHandler` da Api) **não** têm teste automático com Moq: sem provider de banco nos testes, a chamada ao `IFailureLog` é verificada por roteiro manual. Um `AppDbContext` com `UseNpgsql` apontando para host inexistente pode cobrir o caminho de falha de conexão sem Docker (não verificado). **Revisão (22/12/2026):** o `AppDbContext` com host inexistente funcionou (`CategoryHandlerDeleteAsyncBancoInalcancavelTests`), e os testes de contrato (InMemory, pacote aprovado em 21/12/2026, `estudo/d9/01-confirmacoes.md`) também cobrem o registro de falha do `CategoryHandler`. O registro real com o banco parado foi conferido no roteiro 8.5.
 - O destino é o console da API, que se perde quando o contêiner é recriado; isso não atende à guarda sem prazo. O destino durável está por decidir (demanda separada).
 - Guardar sem prazo conflita com o princípio da necessidade da LGPD; risco aceito pelo PO, a revisar com o encarregado de dados. A base legal para guardar o identificador do usuário ainda não foi confirmada (H8; provável legítimo interesse).
-- Logs do próprio EF Core (categorias `Database.Command`, `Update`, `Query`) ficam fora deste padrão e podem conter texto sem máscara (não verificado). Na violação de FK tratada como bloqueio, o EF grava um `Error` esperado, que não é registro de falha.
+- Logs do próprio EF Core (categorias `Database.Command`, `Update`, `Query`) ficam fora deste padrão e podem conter texto sem máscara (não verificado). Na violação de FK tratada como bloqueio, o EF grava um `Error` esperado, que não é registro de falha. **Revisão (22/12/2026):** nos cenários dos roteiros 8.4 e 8.5 não apareceu e-mail nesses logs (`estudo/d10/`); isso não vale para qualquer outro erro.
 - Outros handlers podem adotar o padrão em mudanças próprias; esta ADR não os altera, nem o `LogWarning` de `Program.cs`.
 
 ## Alternativas descartadas
@@ -34,3 +34,7 @@ Ver `design.md`, decisão E. `ILogger<CategoryHandler>` direto no handler: a má
 ## Condição de revisão
 
 Rever quando o destino durável for decidido (arquivo ou serviço externo), se H8 impedir guardar o identificador do usuário ou exigir prazo de guarda, ou se um segundo handler adotar o padrão e a interface precisar de outros campos.
+
+## Atualização da máscara (22/12/2026)
+
+A verificação da mudança mostrou endereços que escapavam da máscara (letras acentuadas, apóstrofo, domínio sem ponto). A expressão foi ampliada, mascarando mais em caso de dúvida (`user@host:5432` também vira `***`). Limites aceitos: endereço codificado (`%40`) não é reconhecido, e uma parte local sem aspas que comece por `'`, `=`, `{` ou crase deixa esse primeiro caractere visível.

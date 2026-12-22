@@ -10,6 +10,13 @@ public static partial class EmailMask
 
     public static string Apply(string text) => EmailRegex().Replace(text, Replacement);
 
-    [GeneratedRegex(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", RegexOptions.CultureInvariant)]
+    // Na dúvida, mascara mais. A parte local é tudo que não for espaço nem delimitador (inclui letras
+    // Unicode, marcas combinantes e apóstrofo) ou um trecho entre aspas duplas; aspas simples, "=" e "{"
+    // não a iniciam, para preservar o que envolve o endereço. O domínio dispensa o ponto.
+    [GeneratedRegex(
+        @"(?:""(?:[^""\\\r\n]|\\.)*""|" +
+        @"[^\s@()<>\[\]{}"",;:\\“”«»'‘’`=](?:(?!=['‘`])[^\s@()<>\[\]"",;:\\“”«»])*)" +
+        @"@(?:\[[^\]\s]+\]|[\p{L}\p{M}\p{N}\p{Cs}_\-]+(?:\.[\p{L}\p{M}\p{N}\p{Cs}_\-]+)*)",
+        RegexOptions.CultureInvariant)]
     private static partial Regex EmailRegex();
 }

@@ -1,0 +1,16 @@
+  ClaudeStore.Web (Blazor output) -> C:\dev\ClaudeStore-estudo\ClaudeStore.Web\bin\Debug\net10.0\wwwroot
+  ClaudeStore.Tests -> C:\dev\ClaudeStore-estudo\ClaudeStore.Tests\bin\Debug\net10.0\ClaudeStore.Tests.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:13.06
+  ClaudeStore.Api -> C:\dev\ClaudeStore-estudo\ClaudeStore.Api\bin\Debug\net10.0\ClaudeStore.Api.dll
+  ClaudeStore.Web -> C:\dev\ClaudeStore-estudo\ClaudeStore.Web\bin\Debug\net10.0\ClaudeStore.Web.dll
+  ClaudeStore.Web (Blazor output) -> C:\dev\ClaudeStore-estudo\ClaudeStore.Web\bin\Debug\net10.0\wwwroot
+  ClaudeStore.Tests -> C:\dev\ClaudeStore-estudo\ClaudeStore.Tests\bin\Debug\net10.0\ClaudeStore.Tests.dll
+Execução de teste para C:\dev\ClaudeStore-estudo\ClaudeStore.Tests\bin\Debug\net10.0\ClaudeStore.Tests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+
+Aprovado!  – Com falha:     0, Aprovado:   123, Ignorado:     0, Total:   123, Duração: 9 s - ClaudeStore.Tests.dll (net10.0)
