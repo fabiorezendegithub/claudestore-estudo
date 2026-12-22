@@ -1,0 +1,39 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  ClaudeStore.E2E -> C:\dev\ClaudeStore-estudo\ClaudeStore.E2E\bin\Debug\net10.0\ClaudeStore.E2E.dll
+Execução de teste para C:\dev\ClaudeStore-estudo\ClaudeStore.E2E\bin\Debug\net10.0\ClaudeStore.E2E.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.25]   Discovering: ClaudeStore.E2E
+[xUnit.net 00:00:00.34]   Discovered:  ClaudeStore.E2E
+[xUnit.net 00:00:00.37]   Starting:    ClaudeStore.E2E
+  Aprovado Novo pedido depois que o anterior terminou [8 s]
+  Aprovado Confirmação repetida durante a exclusão [4 s]
+  Aprovado Categoria esvaziada passa a poder ser excluída [4 s]
+  Aprovado Exclusão concluída é anunciada [4 s]
+  Aprovado Categoria vazia é excluída [4 s]
+  Aprovado Categoria que perdeu o único lançamento não recebe bloqueio [3 s]
+  Aprovado Pedido do dono autenticado não é recusado [3 s]
+  Aprovado Dono exclui a própria categoria vazia [3 s]
+  Aprovado Exclusão concluída não mostra a mensagem de bloqueio [3 s]
+  Aprovado Exclusão concluída não mostra a mensagem genérica [4 s]
+  Aprovado Pedido processado pelo servidor não é tratado como falha de comunicação [5 s]
+  Aprovado Categoria não encontrada não é anunciada como exclusão [5 s]
+  Aprovado Bloqueio da exclusão de categoria com lançamentos(cenario: "Depósito com recebimento futuro também bloqueia", categoria: "Freelance", variante: "futuro") [3 s]
+  Aprovado Bloqueio da exclusão de categoria com lançamentos(cenario: "Lançamento sem data de pagamento também bloqueia", categoria: "Lazer", variante: "sem-data") [3 s]
+  Aprovado Bloqueio da exclusão de categoria com lançamentos(cenario: "Categoria com exatamente um lançamento antigo rece"···, categoria: "Salário", variante: "antigo") [4 s]
+  Aprovado Bloqueio informa a mensagem de bloqueio [3 s]
+  Aprovado Bloqueio não mostra a mensagem genérica de falha [3 s]
+  Aprovado Bloqueio não é anunciado como exclusão [3 s]
+  Aprovado Falha de comunicação não é anunciada como exclusão [3 s]
+  Aprovado Sem conexão mostra a mensagem genérica [3 s]
+  Aprovado Sessão expirada mostra a mensagem genérica [3 s]
+  Aprovado Falha inesperada não é anunciada como exclusão [6 s]
+  Aprovado Servidor indisponível mostra a mensagem genérica [7 s]
+[xUnit.net 00:02:07.41]   Finished:    ClaudeStore.E2E
+  Aprovado Falha inesperada mostra somente a mensagem genérica [17 s]
+
+Execução de Teste Bem-sucedida.
+Total de testes: 24
+     Aprovados: 24
+Tempo total: 2,1368 Minutos
