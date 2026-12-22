@@ -12,7 +12,7 @@ namespace ClaudeStore.Tests.Contrato;
 
 // Testes de contrato do DELETE v1/categories/{id} (D9): API em memória, autenticação real do Identity
 // (cadastro e login por cookie) e banco InMemory, uma fábrica (e um banco) por teste.
-// Os números entre parênteses são as linhas da matriz em openspec/changes/impedir-exclusao-categoria-com-lancamentos/testes.md.
+// Os números entre parênteses são as linhas da matriz em openspec/changes/archive/2026-12-22-impedir-exclusao-categoria-com-lancamentos/testes.md.
 // O corpo é lido com JsonDocument, não como Response<Category?>: o Code só tem getter e voltaria sempre 200.
 public sealed class DeleteCategoryContratoTests : IDisposable
 {
