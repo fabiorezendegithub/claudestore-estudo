@@ -1,6 +1,6 @@
 # Matriz cenário → teste
 
-Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/2026, com 104 testes passando (80 de unidade e 24 de contrato). Cobre os 15 requisitos e os 51 cenários de `specs/categorias/exclusao-de-categoria/spec.md`. Atualizada em 22/12/2026 (D10) com a execução do Playwright (24 de 24, `estudo/d10/e2e-7.10-resultado.txt`) e os roteiros 8.1 a 8.5 (`estudo/d10/`). Revisada em 22/12/2026: nível I acrescentado aos cenários 26 a 35, 49 e 50.
+Mudança `impedir-exclusao-categoria-com-lancamentos`. Matriz do D9 em 21/12/2026, com 104 testes passando (80 de unidade e 24 de contrato); ao fim do D10, são 138 (`estudo/d10/teste-final-build-test.txt`). Cobre os 15 requisitos e os 51 cenários de `specs/categorias/exclusao-de-categoria/spec.md`. Atualizada em 22/12/2026 (D10) com a execução do Playwright (24 de 24, `estudo/d10/e2e-7.10-resultado.txt`) e os roteiros 8.1 a 8.5 (`estudo/d10/`). Revisada em 22/12/2026: nível I acrescentado aos cenários 26 a 35, 49 e 50.
 
 **Níveis:** U = unidade (xUnit, sem banco), C = contrato da API, I = interface (Playwright), M = roteiro manual no Docker.
 

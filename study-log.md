@@ -348,6 +348,10 @@ Gate 1 aprovado no papel de PO em 16/12/2026.
 - [x] Os requisitos de desempenho têm resultado de teste comparado à meta. (Não há requisito de desempenho; não se aplica.)
 - [x] Os testes falham quando o comportamento é violado. (Provado por mutação nos testes de bloqueio; os demais não foram mutados. Marcado por decisão do desenvolvedor em 22/12/2026.)
 
+## D10 — Verificação, revisão e arquivamento (Gate 3)
+
+**Aceite do PO (22/12/2026):** mudança `impedir-exclusao-categoria-com-lancamentos` **aceita com ressalvas**, com base no relatório e na matriz (`estudo/d10/relatorio-aceite.md`). Ressalvas: cenário 12 parcial, cenário 42 sem teste, falha antes do handler fora do padrão (demanda 9), roteiros manuais anteriores às últimas correções, sem SAST, DAST e pipeline, e base legal e prazo do registro de falha pendentes (demanda 5).
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |

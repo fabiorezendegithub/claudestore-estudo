@@ -1,0 +1,17 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+
+As fontes a seguir foram usadas:
+   https://api.nuget.org/v3/index.json
+
+O projeto fornecido `ClaudeStore.Api` não tem nenhum pacote vulnerável, considerando as fontes atuais.
+O projeto fornecido `ClaudeStore.Core` não tem nenhum pacote vulnerável, considerando as fontes atuais.
+O projeto fornecido `ClaudeStore.Tests` não tem nenhum pacote vulnerável, considerando as fontes atuais.
+O projeto fornecido `ClaudeStore.Web` não tem nenhum pacote vulnerável, considerando as fontes atuais.
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+
+As fontes a seguir foram usadas:
+   https://api.nuget.org/v3/index.json
+
+O projeto fornecido `ClaudeStore.E2E` não tem nenhum pacote vulnerável, considerando as fontes atuais.
