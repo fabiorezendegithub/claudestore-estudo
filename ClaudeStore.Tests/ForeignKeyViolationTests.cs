@@ -17,6 +17,15 @@ public class ForeignKeyViolationTests
         Assert.True(ForeignKeyViolation.IsForeignKeyViolation(exception));
     }
 
+    [Fact]
+    public void IsForeignKeyViolation_InnerExceptionComSqlState23001_RetornaVerdadeiro()
+    {
+        // PostgreSQL 18: a FK em RESTRICT passa a responder restrict_violation.
+        var exception = new DbUpdateException("falha", CriarPostgresException("23001"));
+
+        Assert.True(ForeignKeyViolation.IsForeignKeyViolation(exception));
+    }
+
     [Theory]
     [InlineData("23505")]
     [InlineData("57P01")]

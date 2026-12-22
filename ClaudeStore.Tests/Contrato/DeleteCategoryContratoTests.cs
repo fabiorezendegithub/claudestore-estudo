@@ -436,6 +436,22 @@ public sealed class DeleteCategoryContratoTests : IDisposable
         Assert.Equal(0, factory.FailureLog.Chamadas);
     }
 
+    [Fact]
+    public async Task Delete_CategoriaExcluidaPorPedidoSimultaneo_Retorna400NaoEncontradaSemRegistroDeFalha()
+    {
+        // Duas exclusões simultâneas: a busca acha a categoria, mas o DELETE não afeta nenhuma linha (simulado).
+        using var factory = new ApiFactory(simularExclusaoConcorrenteDaCategoria: true);
+        var (cliente, email) = await EntrarComoNovoUsuarioAsync(factory, "usuario-a");
+        var id = await SemearCategoriaAsync(factory, email, "Teste");
+
+        var resposta = await ExcluirAsync(cliente, id);
+        var inexistente = await ExcluirAsync(cliente, IdInexistente);
+
+        var (texto, _) = await AssertRespostasIdenticasDeNaoEncontradaAsync(resposta, inexistente);
+        Assert.DoesNotContain(ExclusaoConcorrenteDaCategoriaInterceptor.TextoDaFalha, texto);
+        Assert.Equal(0, factory.FailureLog.Chamadas);
+    }
+
     #endregion
 
     #region Apoio: autenticação e pedidos

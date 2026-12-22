@@ -25,3 +25,7 @@ Ver `design.md`, decisão A. Checar só no handler e manter o `CASCADE` (A1): um
 ## Condição de revisão
 
 Rever se o PO pedir uma exclusão que leve os lançamentos junto (por exemplo, "excluir tudo") ou se surgir um caso de dado financeiro em que a cascata seja o comportamento desejado.
+
+## Atualização (22/12/2026)
+
+O PostgreSQL 18 passou a informar a recusa por `RESTRICT` com o SQLSTATE `23001`, e não `23503` (notas da versão: <https://www.postgresql.org/docs/release/18.0/>, seção de migração). O tratamento da violação de FK como resultado de negócio, citado em "Consequências", deve reconhecer os dois códigos. O `docker-compose.yml` usa a versão 16, que não é afetada. O comportamento numa versão 18 não foi executado.

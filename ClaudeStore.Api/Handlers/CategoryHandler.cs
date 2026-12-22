@@ -96,6 +96,12 @@ public class CategoryHandler(AppDbContext context, IFailureLog failureLog) : ICa
             // É bloqueio, não falha inesperada: sem registro de falha e sem o texto do PostgreSQL.
             return new Response<Category?>(null, 409, BlockedMessage(category.Title));
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Corrida: outro pedido excluiu a categoria depois da busca e o DELETE não afetou nenhuma linha.
+            // Mesma resposta da categoria inexistente, sem registro de falha.
+            return new Response<Category?>(null, 400, "Categoria não encontrada");
+        }
         catch (Exception ex)
         {
             // Único ponto que chama o registro de falha; a resposta não leva ex.Message e Errors fica nulo.

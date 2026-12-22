@@ -14,7 +14,7 @@ namespace ClaudeStore.Tests.Contrato;
 
 // API em memória para os testes de contrato (D9).
 // ApiConfiguration é só o marcador do assembly da Api: evita a ambiguidade entre o Program da Api e o do Web.
-public sealed class ApiFactory(bool falharAoExcluirCategoria = false, bool violarChaveEstrangeiraAoExcluirCategoria = false) : WebApplicationFactory<ApiConfiguration>
+public sealed class ApiFactory(bool falharAoExcluirCategoria = false, bool violarChaveEstrangeiraAoExcluirCategoria = false, bool simularExclusaoConcorrenteDaCategoria = false) : WebApplicationFactory<ApiConfiguration>
 {
     // Texto de exemplo, sem servidor real: só evita a exceção de AddDataContexts na subida.
     private const string ConnectionStringFalsa = "Host=localhost;Database=teste-contrato";
@@ -60,6 +60,9 @@ public sealed class ApiFactory(bool falharAoExcluirCategoria = false, bool viola
 
                 if (violarChaveEstrangeiraAoExcluirCategoria)
                     options.AddInterceptors(new ViolacaoDeChaveEstrangeiraAoExcluirCategoriaInterceptor());
+
+                if (simularExclusaoConcorrenteDaCategoria)
+                    options.AddInterceptors(new ExclusaoConcorrenteDaCategoriaInterceptor());
             });
 
             services.RemoveAll<IFailureLog>();

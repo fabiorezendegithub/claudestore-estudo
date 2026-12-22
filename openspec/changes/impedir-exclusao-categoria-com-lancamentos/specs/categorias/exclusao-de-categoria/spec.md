@@ -28,7 +28,7 @@ Regra: É proibido que uma categoria seja excluída se ela possuir ao menos um l
 
 ### Requirement: Exclusão de categoria sem lançamentos
 O sistema SHALL excluir a categoria sem lançamentos a pedido do dono, com as ressalvas da Regra.
-Regra: É obrigatório que cada pedido de exclusão processado pelo servidor, do dono de uma categoria sem lançamentos, resulte em exclusão concluída, salvo na falha inesperada ou quando um lançamento é registrado na categoria durante o pedido.
+Regra: É obrigatório que cada pedido de exclusão processado pelo servidor, do dono de uma categoria sem lançamentos, resulte em exclusão concluída, salvo na falha inesperada, quando um lançamento é registrado na categoria durante o pedido ou quando a categoria é excluída por outro pedido durante este.
 
 #### Scenario: Categoria vazia é excluída
 - **WHEN** o usuário A faz o pedido de exclusão da categoria "Teste", que é dele e possui 0 lançamentos
@@ -37,6 +37,10 @@ Regra: É obrigatório que cada pedido de exclusão processado pelo servidor, do
 #### Scenario: Categoria esvaziada passa a poder ser excluída
 - **WHEN** o usuário A exclui os 3 lançamentos da categoria "Mercado" e depois faz o pedido de exclusão de "Mercado"
 - **THEN** o pedido não recebe bloqueio, resulta em exclusão concluída e "Mercado" deixa de existir
+
+#### Scenario: Categoria excluída por outro pedido durante a exclusão
+- **WHEN** o usuário A envia dois pedidos de exclusão da categoria "Teste" ao mesmo tempo, e o primeiro a exclui
+- **THEN** o segundo recebe "Categoria não encontrada", com status 400, e não gera registro de falha
 
 ### Requirement: Mensagem de bloqueio com motivo e orientação
 O sistema SHALL informar ao usuário, em cada bloqueio, a mensagem de bloqueio com o nome da categoria: "Não é possível excluir a categoria {nome}: ela possui lançamentos. Exclua ou mova os lançamentos antes."

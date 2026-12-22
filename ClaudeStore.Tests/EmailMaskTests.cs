@@ -1,4 +1,5 @@
-﻿using ClaudeStore.Api.Common.Logging;
+﻿using System.Diagnostics;
+using ClaudeStore.Api.Common.Logging;
 
 namespace ClaudeStore.Tests;
 
@@ -96,5 +97,49 @@ public class EmailMaskTests
         var resultado = EmailMask.Apply(texto);
 
         Assert.Equal(texto, resultado);
+    }
+
+    [Theory]
+    [InlineData("a@b=c@d", "***=***")]
+    [InlineData("a@b.com='c@d'", "***='***'")]
+    [InlineData("\"a\"@b\\\"c\"@d", "***\\***")]
+    [InlineData("\"a\\\"b\"@c.com", "***")]
+    [InlineData("\\\"a b\"@x.com", "\\***")]
+    public void Apply_EnderecosColadosOuComAspasEscapadas_SubstituiTodos(string texto, string esperado)
+    {
+        var resultado = EmailMask.Apply(texto);
+
+        Assert.Equal(esperado, resultado);
+    }
+
+    [Fact]
+    public void Apply_ParteLocalEntreAspasComMaisDe64Caracteres_SubstituiOEnderecoInteiro()
+    {
+        var email = $"\"{string.Concat(Enumerable.Repeat("nome ", 20))}\"@exemplo.com";
+
+        var resultado = EmailMask.Apply(email);
+
+        Assert.Equal("***", resultado);
+    }
+
+    // Protege contra a volta do custo quadrático. O limite é folgado de propósito: a expressão atual leva
+    // milissegundos nestes textos e a anterior levava dezenas de segundos.
+    [Theory]
+    [InlineData("a")]
+    [InlineData("\\\"")]
+    [InlineData("a=")]
+    [InlineData("a'")]
+    [InlineData("\"\\\r\\")]
+    public void Apply_TextoLongoRepetitivo_MascaraOEmailFinalSemCustoQuadratico(string trecho)
+    {
+        const int tamanho = 200_000;
+        var texto = string.Concat(Enumerable.Repeat(trecho, tamanho / trecho.Length));
+
+        var relogio = Stopwatch.StartNew();
+        var resultado = EmailMask.Apply($"{texto} ana@exemplo.com");
+        relogio.Stop();
+
+        Assert.True(resultado == $"{texto} ***", "O e-mail no fim do texto longo não foi mascarado como esperado.");
+        Assert.True(relogio.Elapsed < TimeSpan.FromSeconds(5), $"A máscara levou {relogio.Elapsed}.");
     }
 }
