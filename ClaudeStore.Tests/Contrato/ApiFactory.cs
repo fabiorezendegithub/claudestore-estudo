@@ -35,6 +35,9 @@ public sealed class ApiFactory(bool falharAoExcluirCategoria = false, bool viola
 
     public FailureLogFalso FailureLog { get; } = new();
 
+    // Só com violarChaveEstrangeiraAoExcluirCategoria. O teste a define depois de semear, quando já tem a fábrica e o id.
+    public Func<DbContext, Task>? AntesDaViolacaoDeChaveEstrangeira { get; set; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // "Testing" (e não Development): não carrega user-secrets nem appsettings.Development.json.
@@ -59,7 +62,8 @@ public sealed class ApiFactory(bool falharAoExcluirCategoria = false, bool viola
                     options.AddInterceptors(new FalhaAoExcluirCategoriaInterceptor());
 
                 if (violarChaveEstrangeiraAoExcluirCategoria)
-                    options.AddInterceptors(new ViolacaoDeChaveEstrangeiraAoExcluirCategoriaInterceptor());
+                    options.AddInterceptors(new ViolacaoDeChaveEstrangeiraAoExcluirCategoriaInterceptor(
+                        contexto => AntesDaViolacaoDeChaveEstrangeira?.Invoke(contexto) ?? Task.CompletedTask));
 
                 if (simularExclusaoConcorrenteDaCategoria)
                     options.AddInterceptors(new ExclusaoConcorrenteDaCategoriaInterceptor());

@@ -88,7 +88,7 @@ O InMemory não aplica FK. Por isso o contrato simula a recusa com um intercepta
 
 - O teste atual da recusa cria a categoria **sem** lançamentos. Com esta mudança, ele passa a exercitar a contagem igual a 0, e não o "1 lançamento".
 - Para a contagem igual a 1, o interceptador precisa inserir um lançamento, por outro escopo da fábrica, antes de lançar a exceção.
-- Para a falha da contagem, a ideia é descartar o contexto no interceptador antes de lançar a exceção (**não verificado**).
+- Para a falha da contagem, o teste não descarta o contexto (candidato inicial, não testado: a exceção seria outra e uma consulta já preparada poderia não falhar). A ação registra 1 lançamento e troca, no contexto do pedido, `Transactions` por um `DbSet` simulado (Moq) que lança "Connection refused". Se a contagem não falhasse, a mensagem traria "1 lançamento"; o teste também confere que a consulta simulada foi chamada.
 
 ### Testes que hoje afirmam o texto antigo
 

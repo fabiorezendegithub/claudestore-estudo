@@ -34,7 +34,7 @@ public class ListCategoriesPageOnDeleteAsyncTests
             vezes);
 
     private const string BloqueioMensagem =
-        "Não é possível excluir a categoria Alimentação: ela possui lançamentos. Exclua ou mova os lançamentos antes.";
+        "Não é possível excluir a categoria Alimentação: ela possui 3 lançamentos. Exclua ou mova os lançamentos antes.";
     private const string GenericaMensagem =
         "Não foi possível excluir a categoria Alimentação. Tente novamente em instantes.";
 

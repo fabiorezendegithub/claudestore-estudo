@@ -77,13 +77,10 @@ public class CategoryHandler(AppDbContext context, IFailureLog failureLog) : ICa
             if (category is null)
                 return new Response<Category?>(null, 400, "Categoria não encontrada");
 
-            var hasTransactions = await context
-                .Transactions
-                .AnyAsync(x => x.CategoryId == category.Id &&
-                               x.UserId == request.UserId);
+            var transactionCount = await CountTransactionsAsync(category.Id, request.UserId);
 
-            if (hasTransactions)
-                return new Response<Category?>(null, 409, BlockedMessage(category.Title));
+            if (transactionCount > 0)
+                return new Response<Category?>(null, 409, BlockedMessage(category.Title, transactionCount));
 
             context.Categories.Remove(category);
             await context.SaveChangesAsync();
@@ -94,7 +91,19 @@ public class CategoryHandler(AppDbContext context, IFailureLog failureLog) : ICa
         {
             // Corrida: um lançamento surgiu entre a checagem e o DELETE; a FK em RESTRICT barrou.
             // É bloqueio, não falha inesperada: sem registro de falha e sem o texto do PostgreSQL.
-            return new Response<Category?>(null, 409, BlockedMessage(category.Title));
+            // A checagem prévia deu 0, então conta de novo. O try é próprio porque o catch (Exception) abaixo
+            // não captura o que é lançado aqui; se a contagem falhar, a mensagem sai sem número.
+            int? transactionCount = null;
+            try
+            {
+                transactionCount = await CountTransactionsAsync(category.Id, request.UserId);
+            }
+            catch (Exception)
+            {
+                // Quantidade não confirmada: o motivo do bloqueio já é conhecido.
+            }
+
+            return new Response<Category?>(null, 409, BlockedMessage(category.Title, transactionCount));
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -110,8 +119,20 @@ public class CategoryHandler(AppDbContext context, IFailureLog failureLog) : ICa
         }
     }
 
-    private static string BlockedMessage(string categoryTitle)
-        => $"Não é possível excluir a categoria {categoryTitle}: ela possui lançamentos. Exclua ou mova os lançamentos antes.";
+    private Task<int> CountTransactionsAsync(long categoryId, string userId)
+        => context
+            .Transactions
+            .CountAsync(x => x.CategoryId == categoryId &&
+                             x.UserId == userId);
+
+    // Sem quantidade confirmada (nula ou menor que 1), a mensagem sai sem número: nunca "0 lançamentos".
+    internal static string BlockedMessage(string categoryTitle, int? transactionCount)
+        => transactionCount switch
+        {
+            1 => $"Não é possível excluir a categoria {categoryTitle}: ela possui 1 lançamento. Exclua ou mova o lançamento antes.",
+            > 1 => $"Não é possível excluir a categoria {categoryTitle}: ela possui {transactionCount} lançamentos. Exclua ou mova os lançamentos antes.",
+            _ => $"Não é possível excluir a categoria {categoryTitle}: ela possui lançamentos. Exclua ou mova os lançamentos antes."
+        };
 
     public async Task<Response<Category?>> GetByIdAsync(GetByIdCategoryRequest request)
     {

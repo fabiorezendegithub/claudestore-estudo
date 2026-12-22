@@ -38,7 +38,7 @@ A Web chama a API pelo endereço gravado em `ClaudeStore.Web/wwwroot/appsettings
 
 ## Dados de teste
 
-- Cada teste cria uma conta nova pela API (`POST /v1/Identity/register`), com e-mail `e2e-<guid>@teste.local` e senha gerados na hora, e entra pela tela de login.
+- Cada teste cria uma conta nova pela API (`POST /v1/Identity/register`), com e-mail `e2e-<guid>@teste.local` e senha gerados na hora, e entra pela tela de login. O teste que precisa de um segundo usuário cria outra conta, em outro contexto do navegador, que entra pela API.
 - Categorias e lançamentos são criados pela API, com o cookie do login feito pela tela.
 - O teste só exclui o que ele mesmo criou. As contas de teste ficam no banco local do Docker; nada apaga dados em geral.
 - Nenhum segredo fica no repositório.

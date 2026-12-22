@@ -25,8 +25,14 @@ public abstract class E2ETestBase(PlaywrightFixture fixture) : IAsyncLifetime
 
     protected static string DeletedMessage(string title) => $"Categoria {title} excluída";
 
-    protected static string BlockedMessage(string title)
-        => $"Não é possível excluir a categoria {title}: ela possui lançamentos. Exclua ou mova os lançamentos antes.";
+    protected static string BlockedMessage(string title, int count)
+        => count == 1
+            ? $"Não é possível excluir a categoria {title}: ela possui 1 lançamento. Exclua ou mova o lançamento antes."
+            : $"Não é possível excluir a categoria {title}: ela possui {count} lançamentos. Exclua ou mova os lançamentos antes.";
+
+    // Trecho comum a todas as formas da mensagem de bloqueio, para as asserções de ausência.
+    // Use com Page.GetByText (busca por trecho); Message() exige o texto inteiro e nunca o acharia.
+    protected const string BlockedFragment = "Não é possível excluir a categoria";
 
     protected static string GenericFailureMessage(string title)
         => $"Não foi possível excluir a categoria {title}. Tente novamente em instantes.";
@@ -152,13 +158,7 @@ public abstract class E2ETestBase(PlaywrightFixture fixture) : IAsyncLifetime
         Email = $"e2e-{id}@teste.local";
         var password = $"Senha#1{id}";
 
-        var response = await Context.APIRequest.PostAsync($"{E2EConfig.ApiUrl}/v1/Identity/register",
-            new APIRequestContextOptions
-            {
-                Headers = JsonHeaders,
-                DataObject = new { email = Email, password }
-            });
-        await EnsureStatusAsync(response, 200, "criar a conta de teste");
+        await RegisterAccountAsync(Context, Email, password);
 
         await Page.GotoAsync("/login");
 
@@ -178,6 +178,45 @@ public abstract class E2ETestBase(PlaywrightFixture fixture) : IAsyncLifetime
         await Expect(Page.GetByText(Email, new PageGetByTextOptions { Exact = true })).ToBeVisibleAsync();
     }
 
+    // Segunda conta, em outro contexto do navegador (cookies próprios), só para semear dados de outro usuário.
+    // Entra pela API: o cookie fica no contexto devolvido, que quem chama deve fechar.
+    protected async Task<IBrowserContext> CreateOtherAccountContextAsync()
+    {
+        var id = Guid.NewGuid().ToString("N");
+        var email = $"e2e-{id}@teste.local";
+        var password = $"Senha#1{id}";
+
+        var context = await fixture.Browser.NewContextAsync();
+        try
+        {
+            await RegisterAccountAsync(context, email, password);
+            var response = await context.APIRequest.PostAsync($"{E2EConfig.ApiUrl}/v1/Identity/login?useCookies=true",
+                new APIRequestContextOptions
+                {
+                    Headers = JsonHeaders,
+                    DataObject = new { email, password }
+                });
+            await EnsureStatusAsync(response, 200, "entrar com a segunda conta de teste");
+            return context;
+        }
+        catch
+        {
+            await context.CloseAsync();
+            throw;
+        }
+    }
+
+    private static async Task RegisterAccountAsync(IBrowserContext context, string email, string password)
+    {
+        var response = await context.APIRequest.PostAsync($"{E2EConfig.ApiUrl}/v1/Identity/register",
+            new APIRequestContextOptions
+            {
+                Headers = JsonHeaders,
+                DataObject = new { email, password }
+            });
+        await EnsureStatusAsync(response, 200, "criar a conta de teste");
+    }
+
     #endregion
 
     #region Dados de teste pela API (cookie do login pela tela)
@@ -193,9 +232,10 @@ public abstract class E2ETestBase(PlaywrightFixture fixture) : IAsyncLifetime
         ["X-Requested-With"] = "XMLHttpRequest"
     };
 
-    protected async Task<long> CreateCategoryAsync(string title)
+    // context: o da segunda conta; sem ele, a conta principal do teste.
+    protected async Task<long> CreateCategoryAsync(string title, IBrowserContext? context = null)
     {
-        var response = await Context.APIRequest.PostAsync($"{E2EConfig.ApiUrl}/v1/categories",
+        var response = await (context ?? Context).APIRequest.PostAsync($"{E2EConfig.ApiUrl}/v1/categories",
             new APIRequestContextOptions
             {
                 Headers = JsonHeaders,
@@ -208,9 +248,10 @@ public abstract class E2ETestBase(PlaywrightFixture fixture) : IAsyncLifetime
     // amount sempre positivo: para saque (Withdraw) a API grava o valor negativo.
     // paidOrReceivedAt nulo = lançamento sem data de pagamento/recebimento.
     protected async Task<long> CreateTransactionAsync(
-        long categoryId, string title, decimal amount, int type, DateTime? paidOrReceivedAt)
+        long categoryId, string title, decimal amount, int type, DateTime? paidOrReceivedAt,
+        IBrowserContext? context = null)
     {
-        var response = await Context.APIRequest.PostAsync($"{E2EConfig.ApiUrl}/v1/transactions",
+        var response = await (context ?? Context).APIRequest.PostAsync($"{E2EConfig.ApiUrl}/v1/transactions",
             new APIRequestContextOptions
             {
                 Headers = JsonHeaders,

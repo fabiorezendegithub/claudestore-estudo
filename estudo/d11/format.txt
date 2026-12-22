@@ -1,0 +1,1 @@
+C:\dev\ClaudeStore-estudo\ClaudeStore.Api\Handlers\CategoryHandler.cs(46,34): error WHITESPACE: Corrigir a formatação de espaço em branco. Substituir 19 caracteres por '\r\n\s\s\s\s\s\s\s\s\s\s\s\s\s\s\s\s'. [C:\dev\ClaudeStore-estudo\ClaudeStore.Api\ClaudeStore.Api.csproj]

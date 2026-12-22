@@ -10,9 +10,6 @@ public class ExclusaoConcluidaTests(PlaywrightFixture fixture) : E2ETestBase(fix
 {
     private const string Teste = "Teste";
 
-    // Trecho fixo da mensagem de bloqueio, para garantir que nenhuma variante dela apareceu.
-    private const string BlockedFragment = "ela possui lançamentos";
-
     [Fact(DisplayName = "Exclusão concluída é anunciada")]
     public Task ExcluirCategoria_Vazia_AnunciaExclusaoERetiraDaLista() => RunAsync(async () =>
     {
@@ -36,7 +33,6 @@ public class ExclusaoConcluidaTests(PlaywrightFixture fixture) : E2ETestBase(fix
         await ConfirmDeletionAsync(Page, Teste);
 
         await Expect(Message(Page, DeletedMessage(Teste))).ToBeVisibleAsync();
-        await Expect(Message(Page, BlockedMessage(Teste))).ToHaveCountAsync(0);
         await Expect(Page.GetByText(BlockedFragment)).ToHaveCountAsync(0);
     });
 

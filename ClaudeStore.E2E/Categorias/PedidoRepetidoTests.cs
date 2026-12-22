@@ -101,7 +101,7 @@ public class PedidoRepetidoTests(PlaywrightFixture fixture) : E2ETestBase(fixtur
 
         // Primeiro pedido: bloqueio.
         await ConfirmDeletionAsync(Page, mercado);
-        await Expect(Message(Page, BlockedMessage(mercado))).ToBeVisibleAsync();
+        await Expect(Message(Page, BlockedMessage(mercado, 3))).ToBeVisibleAsync();
         await Expect(DeleteButton(Page, mercado)).ToBeEnabledAsync();
 
         // O usuário exclui os 3 lançamentos (pela API) e pede de novo, na mesma aba, sem recarregar.

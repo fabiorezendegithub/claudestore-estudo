@@ -7,6 +7,7 @@ using ClaudeStore.Core.Models;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 
 namespace ClaudeStore.Tests.Contrato;
 
@@ -30,7 +31,12 @@ public sealed class DeleteCategoryContratoTests : IDisposable
 
     private sealed record Lancamento(decimal Valor, ETransactionType Tipo = ETransactionType.Withdraw, DateTime? Data = null);
 
-    private static string MensagemDeBloqueio(string nome)
+    private static string MensagemDeBloqueio(string nome, int quantidade)
+        => quantidade == 1
+            ? $"Não é possível excluir a categoria {nome}: ela possui 1 lançamento. Exclua ou mova o lançamento antes."
+            : $"Não é possível excluir a categoria {nome}: ela possui {quantidade} lançamentos. Exclua ou mova os lançamentos antes.";
+
+    private static string MensagemDeBloqueioSemNumero(string nome)
         => $"Não é possível excluir a categoria {nome}: ela possui lançamentos. Exclua ou mova os lançamentos antes.";
 
     #region Bloqueio
@@ -46,7 +52,7 @@ public sealed class DeleteCategoryContratoTests : IDisposable
         var resposta = await ExcluirAsync(cliente, id);
 
         Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
-        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Salário"));
+        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Salário", 1));
         Assert.Contains("Salário", await ListarTitulosDasCategoriasAsync(_factory, email));
     }
 
@@ -61,7 +67,7 @@ public sealed class DeleteCategoryContratoTests : IDisposable
         var resposta = await ExcluirAsync(cliente, id);
 
         Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
-        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Lazer"));
+        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Lazer", 1));
         Assert.NotNull(await BuscarCategoriaAsync(_factory, id));
     }
 
@@ -77,7 +83,7 @@ public sealed class DeleteCategoryContratoTests : IDisposable
         var resposta = await ExcluirAsync(cliente, id);
 
         Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
-        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Freelance"));
+        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Freelance", 1));
         Assert.NotNull(await BuscarCategoriaAsync(_factory, id));
     }
 
@@ -96,6 +102,88 @@ public sealed class DeleteCategoryContratoTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         Assert.Null(await BuscarCategoriaAsync(_factory, viagem));
         Assert.Single(await BuscarLancamentosAsync(_factory, lazer));
+    }
+
+    #endregion
+
+    #region Quantidade na mensagem de bloqueio
+
+    [Fact]
+    public async Task Delete_CategoriaComLancamentoDeOutroUsuario_ContaSoOsLancamentosDoDono()
+    {
+        // Filtro por dono da checagem prévia: o lançamento de outro usuário é gravado direto no banco.
+        var (cliente, email) = await EntrarComoNovoUsuarioAsync(_factory, "usuario-a");
+        var id = await SemearCategoriaAsync(_factory, email, "Mercado",
+            new Lancamento(50m), new Lancamento(120m), new Lancamento(35.90m));
+        await RegistrarLancamentoAsync(_factory, id, NovoEmail("usuaria-b"), 10m);
+
+        var resposta = await ExcluirAsync(cliente, id);
+
+        Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
+        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Mercado", 3));
+    }
+
+    [Fact]
+    public async Task Delete_CategoriaComDoisLancamentos_InformaAQuantidadeNoPlural()
+    {
+        // Cenário: Dois lançamentos são informados no plural
+        var (cliente, email) = await EntrarComoNovoUsuarioAsync(_factory, "usuario-a");
+        var id = await SemearCategoriaAsync(_factory, email, "Lazer", new Lancamento(80m), new Lancamento(45m));
+
+        var resposta = await ExcluirAsync(cliente, id);
+
+        Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
+        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Lazer", 2));
+    }
+
+    [Fact]
+    public async Task Delete_OutraCategoriaEOutroUsuarioComLancamentos_NaoEntramNaQuantidade()
+    {
+        // Cenário: Quantidade não inclui lançamentos de outra categoria nem de outro usuário
+        var (cliente, emailA) = await EntrarComoNovoUsuarioAsync(_factory, "usuario-a");
+        var emailB = NovoEmail("usuaria-b");
+        var id = await SemearCategoriaAsync(_factory, emailA, "Mercado",
+            new Lancamento(50m), new Lancamento(120m), new Lancamento(35.90m));
+        await SemearCategoriaAsync(_factory, emailA, "Lazer", new Lancamento(80m), new Lancamento(45m));
+        await SemearCategoriaAsync(_factory, emailB, "Mercado",
+            new Lancamento(1m), new Lancamento(2m), new Lancamento(3m), new Lancamento(4m), new Lancamento(5m));
+
+        var resposta = await ExcluirAsync(cliente, id);
+
+        Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
+        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Mercado", 3));
+    }
+
+    [Fact]
+    public async Task Delete_NovoPedidoDepoisDeMaisUmLancamento_InformaAQuantidadeAtualizada()
+    {
+        // Cenário: Novo pedido informa a quantidade atualizada
+        var (cliente, email) = await EntrarComoNovoUsuarioAsync(_factory, "usuario-a");
+        var id = await SemearCategoriaAsync(_factory, email, "Mercado",
+            new Lancamento(50m), new Lancamento(120m), new Lancamento(35.90m));
+
+        var primeira = await ExcluirAsync(cliente, id);
+        await RegistrarLancamentoAsync(_factory, id, email, 15m);
+        var segunda = await ExcluirAsync(cliente, id);
+
+        AssertCorpoSemDados((await LerCorpoAsync(primeira)).Json, 409, MensagemDeBloqueio("Mercado", 3));
+        AssertCorpoSemDados((await LerCorpoAsync(segunda)).Json, 409, MensagemDeBloqueio("Mercado", 4));
+    }
+
+    [Fact]
+    public async Task Delete_QuantidadeConfirmada_NaoUsaAMensagemSemNumero()
+    {
+        // Cenário: Quantidade confirmada não usa a mensagem sem número
+        var (cliente, email) = await EntrarComoNovoUsuarioAsync(_factory, "usuario-a");
+        var id = await SemearCategoriaAsync(_factory, email, "Mercado",
+            new Lancamento(50m), new Lancamento(120m), new Lancamento(35.90m));
+
+        var resposta = await ExcluirAsync(cliente, id);
+
+        Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
+        var mensagem = (await LerCorpoAsync(resposta)).Json.GetProperty("message").GetString();
+        Assert.NotEqual(MensagemDeBloqueioSemNumero("Mercado"), mensagem);
+        Assert.Contains("ela possui 3 lançamentos", mensagem);
     }
 
     #endregion
@@ -393,7 +481,7 @@ public sealed class DeleteCategoryContratoTests : IDisposable
         var resposta = await ExcluirAsync(cliente, id);
 
         // Só os quatro campos de Response<T>, data e errors nulos e a mensagem exata do handler.
-        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Mercado"));
+        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Mercado", 3));
     }
 
     [Fact]
@@ -407,7 +495,7 @@ public sealed class DeleteCategoryContratoTests : IDisposable
         var resposta = await ExcluirAsync(cliente, id);
 
         Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
-        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Mercado"));
+        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Mercado", 3));
         Assert.NotNull(await BuscarCategoriaAsync(_factory, id));
         Assert.Equal(0, _factory.FailureLog.Chamadas);
     }
@@ -420,6 +508,7 @@ public sealed class DeleteCategoryContratoTests : IDisposable
     public async Task Delete_ViolacaoDeChaveEstrangeiraNaExclusao_Retorna409SemRegistroDeFalha()
     {
         // Cenário: Lançamento registrado durante a exclusão não é excluído (12) — apenas o ramo de segurança; a corrida real fica no roteiro 8.4
+        // Cenário: Lançamento que sai da categoria antes da contagem — a categoria continua sem lançamentos, então a nova contagem dá 0.
         // A checagem prévia passa (categoria sem lançamentos); o interceptador faz o DELETE falhar com SqlState 23503.
         using var factory = new ApiFactory(violarChaveEstrangeiraAoExcluirCategoria: true);
         var (cliente, email) = await EntrarComoNovoUsuarioAsync(factory, "usuario-a");
@@ -429,11 +518,67 @@ public sealed class DeleteCategoryContratoTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
         var corpo = await LerCorpoAsync(resposta);
-        AssertCorpoSemDados(corpo.Json, 409, MensagemDeBloqueio("Teste"));
+        AssertCorpoSemDados(corpo.Json, 409, MensagemDeBloqueioSemNumero("Teste"));
+        Assert.DoesNotContain("0 lançamentos", corpo.Json.GetProperty("message").GetString());
         Assert.DoesNotContain(ViolacaoDeChaveEstrangeiraAoExcluirCategoriaInterceptor.TextoDoBanco, corpo.Texto);
         Assert.DoesNotContain(nameof(DbUpdateException), corpo.Texto);
         Assert.NotNull(await BuscarCategoriaAsync(factory, id));
         Assert.Equal(0, factory.FailureLog.Chamadas);
+    }
+
+    [Fact]
+    public async Task Delete_LancamentoRegistradoDuranteAExclusao_InformaUmLancamentoDoDono()
+    {
+        // Cenário: Lançamento registrado durante a exclusão entra na quantidade
+        // O lançamento de outro usuário prova que a nova contagem também filtra pelo dono.
+        using var factory = new ApiFactory(violarChaveEstrangeiraAoExcluirCategoria: true);
+        var (cliente, email) = await EntrarComoNovoUsuarioAsync(factory, "usuario-a");
+        var id = await SemearCategoriaAsync(factory, email, "Teste");
+        factory.AntesDaViolacaoDeChaveEstrangeira = async _ =>
+        {
+            await RegistrarLancamentoAsync(factory, id, email, 20m);
+            await RegistrarLancamentoAsync(factory, id, NovoEmail("usuaria-b"), 30m);
+        };
+
+        var resposta = await ExcluirAsync(cliente, id);
+
+        Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
+        AssertCorpoSemDados((await LerCorpoAsync(resposta)).Json, 409, MensagemDeBloqueio("Teste", 1));
+        Assert.NotNull(await BuscarCategoriaAsync(factory, id));
+        Assert.Equal(2, (await BuscarLancamentosAsync(factory, id)).Count);
+        Assert.Equal(0, factory.FailureLog.Chamadas);
+    }
+
+    [Fact]
+    public async Task Delete_FalhaAoContarDepoisDoBloqueio_Retorna409SemNumeroESemRegistroDeFalha()
+    {
+        // Cenário: Falha ao contar depois do bloqueio
+        // Há 1 lançamento registrado: se a contagem não falhasse, a mensagem traria "1 lançamento".
+        // Depois da checagem prévia, a consulta de lançamentos do contexto do pedido passa a lançar a falha.
+        const string textoDaFalha = "Connection refused";
+        var lancamentosComFalha = new Mock<DbSet<Transaction>>();
+        var consulta = lancamentosComFalha.As<IQueryable<Transaction>>();
+        consulta.Setup(q => q.Provider).Throws(new InvalidOperationException(textoDaFalha));
+
+        using var factory = new ApiFactory(violarChaveEstrangeiraAoExcluirCategoria: true);
+        var (cliente, email) = await EntrarComoNovoUsuarioAsync(factory, "usuario-a");
+        var id = await SemearCategoriaAsync(factory, email, "Teste");
+        factory.AntesDaViolacaoDeChaveEstrangeira = async contexto =>
+        {
+            await RegistrarLancamentoAsync(factory, id, email, 20m);
+            ((AppDbContext)contexto).Transactions = lancamentosComFalha.Object;
+        };
+
+        var resposta = await ExcluirAsync(cliente, id);
+
+        Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
+        var corpo = await LerCorpoAsync(resposta);
+        AssertCorpoSemDados(corpo.Json, 409, MensagemDeBloqueioSemNumero("Teste"));
+        Assert.DoesNotContain(textoDaFalha, corpo.Texto);
+        Assert.DoesNotContain(nameof(InvalidOperationException), corpo.Texto);
+        Assert.Equal(0, factory.FailureLog.Chamadas);
+        // Confirma que a nova contagem foi tentada e chegou à falha.
+        consulta.Verify(q => q.Provider, Times.AtLeastOnce());
     }
 
     [Fact]
@@ -563,6 +708,21 @@ public sealed class DeleteCategoryContratoTests : IDisposable
         db.Categories.Add(categoria);
         await db.SaveChangesAsync();
         return categoria.Id;
+    }
+
+    // Grava um lançamento numa categoria existente, por outro escopo; o dono pode não ser o da categoria.
+    private static async Task RegistrarLancamentoAsync(ApiFactory factory, long categoriaId, string dono, decimal valor)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Transactions.Add(new Transaction
+        {
+            Title = "Lançamento avulso",
+            Amount = valor,
+            CategoryId = categoriaId,
+            UserId = dono
+        });
+        await db.SaveChangesAsync();
     }
 
     private static async Task<Category?> BuscarCategoriaAsync(ApiFactory factory, long id)

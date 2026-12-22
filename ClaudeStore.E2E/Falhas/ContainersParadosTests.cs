@@ -70,7 +70,7 @@ public class ContainersParadosTests(PlaywrightFixture fixture) : E2ETestBase(fix
             await Expect(Page.GetByText(ConnectionRefused)).ToHaveCountAsync(0);
             await Expect(Page.GetByText(TransientFailure)).ToHaveCountAsync(0);
             await Expect(Message(Page, DeletedMessage(Teste))).ToHaveCountAsync(0);
-            await Expect(Message(Page, BlockedMessage(Teste))).ToHaveCountAsync(0);
+            await Expect(Page.GetByText(BlockedFragment)).ToHaveCountAsync(0);
             await Expect(CategoryRow(Page, Teste)).ToBeVisibleAsync();
         });
     });

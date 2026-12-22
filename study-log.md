@@ -384,6 +384,15 @@ Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 
 **Aprovação da proposta (22/12/2026, PO):** mudança `informar-quantidade-no-bloqueio-de-categoria` aprovada, com o requisito novo e os quatro pontos: sem número quando a contagem der 0 ou falhar (mantendo o 409, sem registro de falha), a mensagem já exibida não se atualiza, e o número vai sem separador de milhar. Base legal para mostrar a quantidade ao dono: ponto em aberto.
 
+**Implementação (22/12/2026):** código e testes escritos por subagente e rodados pelo desenvolvedor.
+
+- `dotnet build` com 0 erros e `dotnet test` com 150 aprovados (eram 138).
+- Testes novos conferidos retirando o código protegido: os três falharam, como esperado (`estudo/d11/testes-falham-resultado.txt`).
+- E2E (Playwright): 29 de 29 aprovados (eram 24), em `estudo/d11/e2e-resultado.txt`.
+- Corrida no PostgreSQL do Docker: 59 verificações, 0 falhas; na forçada, 409 com "1 lançamento" (`estudo/d11/roteiro-corrida-resultado.md`).
+- `dotnet format --verify-no-changes` nos arquivos alterados: só um erro antigo (`CategoryHandler.cs`, linha 46, fora do trecho mudado), sem erro novo (`estudo/d11/format.txt`). `openspec validate --strict` passou.
+- A primeira execução da corrida teve 18 falhas porque os contêineres ainda eram os do D10, sem `--build`; o arquivo de evidência foi sobrescrito pela execução seguinte.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |

@@ -4,20 +4,22 @@ using static Microsoft.Playwright.Assertions;
 namespace ClaudeStore.E2E.Categorias;
 
 // Tarefa 7.4: bloqueio da exclusão de categoria com lançamentos, visto na tela.
-// Cenários de specs/categorias/exclusao-de-categoria/spec.md (mudança impedir-exclusao-categoria-com-lancamentos).
+// Cenários de specs/categorias/exclusao-de-categoria/spec.md (mudanças impedir-exclusao-categoria-com-lancamentos
+// e informar-quantidade-no-bloqueio-de-categoria).
 [Collection(E2ECollection.Name)]
 public class BloqueioDaExclusaoTests(PlaywrightFixture fixture) : E2ETestBase(fixture)
 {
     private const string Mercado = "Mercado";
 
     // "Mercado" com 3 lançamentos de 50,00, 120,00 e 35,90 (saques pagos ontem).
-    private async Task CreateMercadoWithThreeTransactionsAsync()
+    private async Task<long> CreateMercadoWithThreeTransactionsAsync()
     {
         var categoryId = await CreateCategoryAsync(Mercado);
         var paidAt = DateTime.UtcNow.Date.AddDays(-1);
         await CreateTransactionAsync(categoryId, "Compra 1", 50.00m, Withdraw, paidAt);
         await CreateTransactionAsync(categoryId, "Compra 2", 120.00m, Withdraw, paidAt);
         await CreateTransactionAsync(categoryId, "Compra 3", 35.90m, Withdraw, paidAt);
+        return categoryId;
     }
 
     [Fact(DisplayName = "Bloqueio informa a mensagem de bloqueio")]
@@ -29,7 +31,7 @@ public class BloqueioDaExclusaoTests(PlaywrightFixture fixture) : E2ETestBase(fi
 
         await ConfirmDeletionAsync(Page, Mercado);
 
-        await Expect(Message(Page, BlockedMessage(Mercado))).ToBeVisibleAsync();
+        await Expect(Message(Page, BlockedMessage(Mercado, 3))).ToBeVisibleAsync();
     });
 
     [Fact(DisplayName = "Bloqueio não mostra a mensagem genérica de falha")]
@@ -42,7 +44,7 @@ public class BloqueioDaExclusaoTests(PlaywrightFixture fixture) : E2ETestBase(fi
         await ConfirmDeletionAsync(Page, Mercado);
 
         // Primeiro o resultado positivo (a resposta chegou); só então a ausência faz sentido.
-        await Expect(Message(Page, BlockedMessage(Mercado))).ToBeVisibleAsync();
+        await Expect(Message(Page, BlockedMessage(Mercado, 3))).ToBeVisibleAsync();
         await Expect(Message(Page, GenericFailureMessage(Mercado))).ToHaveCountAsync(0);
     });
 
@@ -55,9 +57,106 @@ public class BloqueioDaExclusaoTests(PlaywrightFixture fixture) : E2ETestBase(fi
 
         await ConfirmDeletionAsync(Page, Mercado);
 
-        await Expect(Message(Page, BlockedMessage(Mercado))).ToBeVisibleAsync();
+        await Expect(Message(Page, BlockedMessage(Mercado, 3))).ToBeVisibleAsync();
         await Expect(Message(Page, DeletedMessage(Mercado))).ToHaveCountAsync(0);
         await Expect(CategoryRow(Page, Mercado)).ToBeVisibleAsync();
+    });
+
+    [Fact(DisplayName = "Um lançamento é informado no singular")]
+    public Task ExcluirCategoria_ComUmLancamento_InformaAQuantidadeNoSingular() => RunAsync(async () =>
+    {
+        const string salario = "Salário";
+        await CreateAccountAndLoginAsync();
+        var categoryId = await CreateCategoryAsync(salario);
+        await CreateTransactionAsync(categoryId, "Salário do mês", 3000.00m, Deposit, DateTime.UtcNow.Date.AddDays(-1));
+        await OpenCategoriesAsync(Page);
+
+        await ConfirmDeletionAsync(Page, salario);
+
+        await Expect(Message(Page,
+            "Não é possível excluir a categoria Salário: ela possui 1 lançamento. Exclua ou mova o lançamento antes."))
+            .ToBeVisibleAsync();
+    });
+
+    [Fact(DisplayName = "Dois lançamentos são informados no plural")]
+    public Task ExcluirCategoria_ComDoisLancamentos_InformaAQuantidadeNoPlural() => RunAsync(async () =>
+    {
+        const string lazer = "Lazer";
+        await CreateAccountAndLoginAsync();
+        var categoryId = await CreateCategoryAsync(lazer);
+        var paidAt = DateTime.UtcNow.Date.AddDays(-1);
+        await CreateTransactionAsync(categoryId, "Cinema", 80.00m, Withdraw, paidAt);
+        await CreateTransactionAsync(categoryId, "Teatro", 45.00m, Withdraw, paidAt);
+        await OpenCategoriesAsync(Page);
+
+        await ConfirmDeletionAsync(Page, lazer);
+
+        await Expect(Message(Page,
+            "Não é possível excluir a categoria Lazer: ela possui 2 lançamentos. Exclua ou mova os lançamentos antes."))
+            .ToBeVisibleAsync();
+    });
+
+    [Fact(DisplayName = "Quantidade não inclui lançamentos de outra categoria nem de outro usuário")]
+    public Task ExcluirCategoria_ComOutraCategoriaEOutroUsuario_InformaSoOsLancamentosDaCategoria() => RunAsync(async () =>
+    {
+        await CreateAccountAndLoginAsync();
+        await CreateMercadoWithThreeTransactionsAsync();
+        var paidAt = DateTime.UtcNow.Date.AddDays(-1);
+        var lazerId = await CreateCategoryAsync("Lazer");
+        await CreateTransactionAsync(lazerId, "Cinema", 80.00m, Withdraw, paidAt);
+        await CreateTransactionAsync(lazerId, "Teatro", 45.00m, Withdraw, paidAt);
+
+        // Usuária B: outra conta, com a própria categoria "Mercado" e 5 lançamentos.
+        var contextB = await CreateOtherAccountContextAsync();
+        try
+        {
+            var mercadoB = await CreateCategoryAsync(Mercado, contextB);
+            for (var i = 1; i <= 5; i++)
+                await CreateTransactionAsync(mercadoB, $"Compra {i}", 10.00m, Withdraw, paidAt, contextB);
+        }
+        finally
+        {
+            await contextB.CloseAsync();
+        }
+
+        await OpenCategoriesAsync(Page);
+
+        await ConfirmDeletionAsync(Page, Mercado);
+
+        // O texto exato com 3 exclui 5, 8 e 10.
+        await Expect(Message(Page, BlockedMessage(Mercado, 3))).ToBeVisibleAsync();
+    });
+
+    [Fact(DisplayName = "Novo pedido informa a quantidade atualizada")]
+    public Task ExcluirCategoria_DeNovoDepoisDeMaisUmLancamento_InformaAQuantidadeAtualizada() => RunAsync(async () =>
+    {
+        await CreateAccountAndLoginAsync();
+        var categoryId = await CreateMercadoWithThreeTransactionsAsync();
+        await OpenCategoriesAsync(Page);
+
+        await ConfirmDeletionAsync(Page, Mercado);
+        await Expect(Message(Page, BlockedMessage(Mercado, 3))).ToBeVisibleAsync();
+        await Expect(DeleteButton(Page, Mercado)).ToBeEnabledAsync();
+
+        // Mais um lançamento (pela API) e novo pedido, na mesma aba, sem recarregar.
+        await CreateTransactionAsync(categoryId, "Compra 4", 15.00m, Withdraw, DateTime.UtcNow.Date.AddDays(-1));
+        await ConfirmDeletionAsync(Page, Mercado);
+
+        await Expect(Message(Page, BlockedMessage(Mercado, 4))).ToBeVisibleAsync();
+    });
+
+    [Fact(DisplayName = "Quantidade confirmada não usa a mensagem sem número")]
+    public Task ExcluirCategoria_ComTresLancamentos_NaoMostraMensagemSemNumero() => RunAsync(async () =>
+    {
+        await CreateAccountAndLoginAsync();
+        await CreateMercadoWithThreeTransactionsAsync();
+        await OpenCategoriesAsync(Page);
+
+        await ConfirmDeletionAsync(Page, Mercado);
+
+        // Primeiro a mensagem com 3 (a resposta chegou); só então a ausência faz sentido.
+        await Expect(Message(Page, BlockedMessage(Mercado, 3))).ToBeVisibleAsync();
+        await Expect(Page.GetByText("ela possui lançamentos")).ToHaveCountAsync(0);
     });
 
     // Variantes do requisito "Bloqueio da exclusão de categoria com lançamentos": qualquer data e tipo.
@@ -101,7 +200,7 @@ public class BloqueioDaExclusaoTests(PlaywrightFixture fixture) : E2ETestBase(fi
 
         await ConfirmDeletionAsync(Page, categoria);
 
-        await Expect(Message(Page, BlockedMessage(categoria))).ToBeVisibleAsync();
+        await Expect(Message(Page, BlockedMessage(categoria, 1))).ToBeVisibleAsync();
         await Expect(CategoryRow(Page, categoria)).ToBeVisibleAsync();
     }, variante);
 }
