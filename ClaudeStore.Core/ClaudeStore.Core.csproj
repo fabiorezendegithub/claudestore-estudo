@@ -10,4 +10,8 @@
     <Folder Include="Requests\Transactions\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="System.Linq.Dynamic.Core" Version="1.2.25" />
+  </ItemGroup>
+
 </Project>

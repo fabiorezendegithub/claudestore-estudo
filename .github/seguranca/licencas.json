@@ -1,5 +1,5 @@
 {
-  "permitidas": ["MIT", "Apache-2.0", "BSD-3-Clause", "PostgreSQL"],
+  "permitidas": ["MIT", "Apache-2.0", "BSD-3-Clause"],
   "excecoes": {
     "xunit.abstractions": "Só testes. O pacote 2.0.3 aponta para um arquivo de licença em vez de um código SPDX; o texto é Apache-2.0 (conferido em 23/12/2026)."
   }
