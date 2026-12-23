@@ -27,3 +27,10 @@ packages/
 ## OS
 .DS_Store
 Thumbs.db
+
+## Claude Code: registro do gatilho e permissoes locais
+.claude/hooks/registro/
+**/.claude/settings.local.json
+
+## Variaveis de ambiente locais
+.env.local
