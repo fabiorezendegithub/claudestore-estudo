@@ -17,7 +17,7 @@ Solução `ClaudeStore.slnx`; os 4 projetos usam `net10.0`, nullable reference t
 
 ## Comandos
 
-O que foi testado nesta máquina, e com qual resultado, está em `estudo/d5/01-mapa-de-comandos.md`. Os testes E2E foram rodados depois, em 22/12/2026, com 24 de 24 aprovados (`estudo/d10/e2e-7.10-resultado.txt`).
+O que foi testado nesta máquina, e com qual resultado, está em `estudo/d5/01-mapa-de-comandos.md`. Os testes E2E foram rodados pela última vez em 22/12/2026 (D11), com 29 de 29 aprovados (`estudo/d11/e2e-resultado.txt`).
 
 ```bash
 dotnet restore

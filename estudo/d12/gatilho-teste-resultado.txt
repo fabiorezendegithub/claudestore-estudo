@@ -1,0 +1,122 @@
+Teste do gatilho validar-openspec.ps1 - 23/12/2026 17:26
+PowerShell 7.6.11, OpenSpec 2.4.1
+
+Amostras direto no openspec: válida = código 0; inválida = código 1
+
+[OK] 1a. Início da sessão guarda o commit e não escreve na conversa
+    código: 0
+    registro: 2026-12-23 17:26:30 | sessao-d | INICIO | commit 1c47ac8
+
+[OK] 1b. Sem mudança em openspec/: não valida
+    código: 0
+    registro: 2026-12-23 17:26:31 | sessao-d | SEM MUDANCA
+
+[OK] 2. Mudança válida não commitada
+    código: 0
+    registro: 2026-12-23 17:26:34 | sessao-d | VALIDO | Totals: 1 passed, 0 failed
+
+[OK] 3a. Mudança inválida: bloqueia com a mensagem
+    código: 2
+    registro: 2026-12-23 17:26:37 | sessao-d | INVALIDO, BLOQUEADO | Totals: 0 passed, 1 failed
+    stderr: openspec validate --all --strict falhou. Corrija openspec/ ou, se a correção depender de decisão do usuário, explique a ele o que falta. Se a mudança ainda está em elaboração, não crie artefatos só para passar.
+            ✗ spec/exemplo
+            Totals: 0 passed, 1 failed (1 items)
+              ✗ [ERROR] requirements.0.scenarios: Requirement must have at least one scenario
+              ⚠ [WARNING] requirements[0].scenarios: Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:
+            #### Scenario: Short name
+            - **WHEN** ...
+            - **THEN** ...
+            - **AND** ...
+            Details: openspec validate exemplo --type spec
+
+[OK] 3b. Continua inválida com stop_hook_active: avisa e não bloqueia de novo
+    código: 0
+    registro: 2026-12-23 17:26:39 | sessao-d | INVALIDO, SEM NOVO BLOQUEIO | Totals: 0 passed, 1 failed
+    stdout: {"systemMessage":"openspec/ continua inválido depois de uma tentativa de correção (Totals: 0 passed, 1 failed). Rode: openspec validate --all --strict"}
+
+[OK] 3c. Corrigida, com stop_hook_active: valida de novo e aceita
+    código: 0
+    registro: 2026-12-23 17:26:40 | sessao-d | VALIDO | Totals: 1 passed, 0 failed
+
+[OK] 4a. Mudança inválida já commitada na sessão: bloqueia
+    código: 2
+    registro: 2026-12-23 17:26:43 | sessao-d | INVALIDO, BLOQUEADO | Totals: 0 passed, 1 failed
+    stderr: openspec validate --all --strict falhou. Corrija openspec/ ou, se a correção depender de decisão do usuário, explique a ele o que falta. Se a mudança ainda está em elaboração, não crie artefatos só para passar.
+            ✗ spec/exemplo
+            Totals: 0 passed, 1 failed (1 items)
+              ✗ [ERROR] requirements.0.scenarios: Requirement must have at least one scenario
+              ⚠ [WARNING] requirements[0].scenarios: Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:
+            #### Scenario: Short name
+            - **WHEN** ...
+            - **THEN** ...
+            - **AND** ...
+            Details: openspec validate exemplo --type spec
+
+[OK] 4b. Novo SessionStart na mesma sessão (retomada) não apaga o ponto de partida
+    código: 2
+    registro: 2026-12-23 17:26:45 | sessao-d | INVALIDO, BLOQUEADO | Totals: 0 passed, 1 failed
+    stderr: openspec validate --all --strict falhou. Corrija openspec/ ou, se a correção depender de decisão do usuário, explique a ele o que falta. Se a mudança ainda está em elaboração, não crie artefatos só para passar.
+            Totals: 0 passed, 1 failed (1 items)
+            Details: openspec validate exemplo --type spec
+            ✗ spec/exemplo
+              ✗ [ERROR] requirements.0.scenarios: Requirement must have at least one scenario
+              ⚠ [WARNING] requirements[0].scenarios: Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:
+            #### Scenario: Short name
+            - **WHEN** ...
+            - **THEN** ...
+            - **AND** ...
+
+[OK] 5. Arquivo novo inválido, ainda não rastreado: bloqueia
+    código: 2
+    registro: 2026-12-23 17:26:48 | sessao-d | INVALIDO, BLOQUEADO | Totals: 1 passed, 1 failed
+    stderr: openspec validate --all --strict falhou. Corrija openspec/ ou, se a correção depender de decisão do usuário, explique a ele o que falta. Se a mudança ainda está em elaboração, não crie artefatos só para passar.
+            ✓ spec/exemplo
+            Totals: 1 passed, 1 failed (2 items)
+            ✗ spec/nova
+              ✗ [ERROR] requirements.0.scenarios: Requirement must have at least one scenario
+              ⚠ [WARNING] requirements[0].scenarios: Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:
+            #### Scenario: Short name
+            - **WHEN** ...
+            - **THEN** ...
+            - **AND** ...
+            Details: openspec validate nova --type spec
+
+[OK] 6. openspec ausente: erro visível, sem fingir sucesso
+    código: 1
+    registro: 2026-12-23 17:26:50 | sessao-d | ERRO | openspec não encontrado (nem no PATH, nem no caminho reserva)
+    stderr: Gatilho do OpenSpec: a validação NÃO foi feita. openspec não encontrado (nem no PATH, nem no caminho reserva)
+
+[OK] 7. Sem ponto de partida: valida mesmo assim
+    código: 0
+    registro: 2026-12-23 17:26:52 | sessao-d | VALIDO | Totals: 1 passed, 0 failed
+
+[OK] 8. Ponto de partida inexistente no git: valida mesmo assim
+    código: 2
+    registro: 2026-12-23 17:26:55 | sessao-d | INVALIDO, BLOQUEADO | Totals: 0 passed, 1 failed
+    stderr: openspec validate --all --strict falhou. Corrija openspec/ ou, se a correção depender de decisão do usuário, explique a ele o que falta. Se a mudança ainda está em elaboração, não crie artefatos só para passar.
+            ✗ spec/exemplo
+              ✗ [ERROR] requirements.0.scenarios: Requirement must have at least one scenario
+              ⚠ [WARNING] requirements[0].scenarios: Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:
+            #### Scenario: Short name
+            - **WHEN** ...
+            - **THEN** ...
+            - **AND** ...
+            Totals: 0 passed, 1 failed (1 items)
+            Details: openspec validate exemplo --type spec
+
+[OK] 9. Entrada que não é JSON: erro visível e registrado
+    código: 1
+    registro: 2026-12-23 17:26:57 | - | ERRO | Falha na conversão de JSON com o erro: Unexpected character encountered while parsing value: i. Path '', line 0, position 0.
+    stderr: Gatilho do OpenSpec: a validação NÃO foi feita. Falha na conversão de JSON com o erro: Unexpected character encountered while parsing value: i. Path '', line 0, position 0.
+
+[OK] 10. Mudança em elaboração, só com proposal.md: bloqueia uma vez e orienta
+    código: 2
+    registro: 2026-12-23 17:27:00 | sessao-d | INVALIDO, BLOQUEADO | Totals: 1 passed, 1 failed
+    stderr: openspec validate --all --strict falhou. Corrija openspec/ ou, se a correção depender de decisão do usuário, explique a ele o que falta. Se a mudança ainda está em elaboração, não crie artefatos só para passar.
+            ✗ change/em-elaboracao
+            ✓ spec/exemplo
+            Totals: 1 passed, 1 failed (2 items)
+            Details: openspec validate em-elaboracao --type change
+              ✗ [ERROR] file: Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one "#### Scenario:" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set "skip_specs: true" in the change's .openspec.yaml instead. Tip: run "openspec change show <change-id> --json --deltas-only" to inspect parsed deltas.
+
+Resultado: 14 de 14 verificações aprovadas.
