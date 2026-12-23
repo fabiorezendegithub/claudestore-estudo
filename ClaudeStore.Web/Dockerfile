@@ -9,7 +9,7 @@ RUN dotnet restore ClaudeStore.Web/ClaudeStore.Web.csproj
 COPY . .
 RUN dotnet publish ClaudeStore.Web/ClaudeStore.Web.csproj -c Release -o /app/publish --no-restore
 
-FROM nginx:1.27-alpine AS final
+FROM nginx:1.30.9-alpine AS final
 WORKDIR /usr/share/nginx/html
 COPY --from=build /app/publish/wwwroot .
 COPY ClaudeStore.Web/nginx.conf /etc/nginx/conf.d/default.conf
