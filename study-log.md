@@ -407,6 +407,35 @@ Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 
 Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 
+## D12 — Segurança da aplicação e do agente
+
+**Leitura:** Anexo C (segurança), OWASP Top 10 e ASVS, ZAP e Dependency-Check, segurança no Claude Code e gatilhos: confirmada pelo desenvolvedor em 28/12/2026.
+
+**Agente (23/12/2026):** permissões classificadas em permitir, perguntar e negar (`estudo/d12/politica-permissoes.md`): as negativas passaram de 27 para 117 e as perguntas de 14 para 87, sem nenhuma liberação nova. Gatilho no fim da sessão roda `openspec validate --all --strict` quando `openspec/` mudou, bloqueia uma vez se falhar e grava registro; 14 de 14 casos simulados e um disparo real. Avaliação de MCP: nenhum novo (`estudo/d12/avaliacao-mcp.md`).
+
+**Esteira (23/12/2026):** `.github/workflows/seguranca.yml`, com CodeQL (SAST), vulnerabilidades e licenças (SCA) e ZAP (DAST), em PR, na `main` e diariamente. Guia em `estudo/d12/esteira.md`.
+
+**Primeiro achado real:** o DAST bloqueou o PR 3 (nginx com vulnerabilidades conhecidas), abriu a issue 5 (P1) ligada à Feature (issue 4). Corrigido com `nginx:1.30.9-alpine`; PR mesclado (`975e3c9`) e issue fechada.
+
+**Triagem:** nenhum achado alto ou crítico em aberto; itens reais no backlog, por decisão do desenvolvedor (`estudo/d12/triagem.md`).
+
+**Proteção da `main`:** regra `proteger-main` ativa, sem exceções: exige PR, os três checks e o CodeQL sem alerta alto.
+
+**Prova do bloqueio:** PR 6, com quatro falhas plantadas (leitura de arquivo pela URL, pacote vulnerável, licença fora da lista e número de cartão de teste). Merge bloqueado, quatro issues P1 (7 a 10) e, na segunda execução, `4 achado(s), 0 issue(s) nova(s)`. PR fechado sem mesclar e issues fechadas; a branch `prova-bloqueio-d12` foi mantida. Execução: https://github.com/fabiorezendegithub/claudestore-estudo/actions/runs/51443204909
+
+**Diferenças em relação ao curso:** o Bug P1 é uma issue do GitHub (não há ligação com Azure DevOps); a homologação é o Compose temporário dentro da própria esteira; o SCA usa `dotnet list` e Dependency Review no lugar do Dependency-Check.
+
+**Limites:** o ZAP não faz login; a análise C# rodou com erros de compilação; as 5 fraquezas já conhecidas não foram detectadas; as regras de permissão comparam texto e há sandbox indisponível no Windows nativo; `.claude/settings.local.json` local ainda tem liberações amplas; depois da troca do nginx, os testes E2E foram rodados em 28/12/2026, com 29 de 29 aprovados (`estudo/d12/e2e-resultado.txt`).
+
+## Antes de avançar (D12) — conferir você mesmo
+
+- [x] As três análises rodam na esteira e bloqueiam achados críticos ou altos.
+- [x] Um achado de teste gerou Bug P1 ligado à Feature.
+- [x] O agente opera com o menor privilégio possível e segredos têm proibição explícita.
+- [x] A automação falha de forma segura e deixa registro.
+
+Itens marcados com a confirmação do desenvolvedor em 28/12/2026. Módulo finalizado.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
@@ -422,3 +451,4 @@ Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 | 21/12/2026 · D9 | Desenvolvedor | Confirmado pelo desenvolvedor em 22/12/2026: Anexo C (critérios de passagem até a matriz), boas práticas do Playwright, visualizador de traces, documentação do k6 e teste de caracterização. | 104 testes de unidade e contrato, 24 testes Playwright, matriz cenário → teste e cobertura de 98,7% (local). Evidência: `estudo/d9/` (01 a 05), `testes.md`, `tasks.md` (43 de 56 marcadas) e seção "D9" deste diário. | Prova de mutação nos testes de bloqueio. Sem esteira e sem requisito de desempenho. "Antes de avançar" marcado pelo desenvolvedor em 22/12/2026, com as ressalvas anotadas nos itens. Pendentes: 7.10, grupo 8, 1.2b, 9.1b, 9.2, 9.3 e 9.5. Próxima ação: D10. |
 | 22/12/2026 · D10 | PO (aceite) e desenvolvedor | Confirmado pelo desenvolvedor em 22/12/2026: revisão com agente independente, `verify` e `archive`, Anexo B etapa 4 e matriz no Anexo C. | Roteiros no Docker, verificação OpenSpec, revisão independente, relatório de aceite e arquivamento. 138 testes e 24 Playwright. Evidência: `estudo/d10/`, `openspec/specs/` e seção "D10" deste diário. | Aceito com ressalvas pelo PO em 22/12/2026. PR aberto em `estudo-d10` (claudestore-estudo, número 1). Próximas ações: merge e D11. |
 | 22/12/2026 · D11 | PO (decisão e aceite) e desenvolvedor | Confirmado pelo desenvolvedor em 22/12/2026: Anexo B, etapa 5. | Mudança de requisito: o bloqueio informa a quantidade de lançamentos. Proposta, implementação, verificação e arquivamento; 150 testes e 29 Playwright. Evidência: `estudo/d11/`, `openspec/changes/archive/` e seção "D11" deste diário. | Aceito pelo PO em 22/12/2026. Revisão do código sem contexto independente. PR aberto em `estudo-d11` (claudestore-estudo, número 2). Próximas ações: merge e D12. |
+| 23/12/2026 · D12 | Desenvolvedor | Confirmado pelo desenvolvedor em 28/12/2026: leituras do D12. | Permissões do agente, gatilho do OpenSpec, esteira SAST, SCA e DAST, triagem, proteção da `main` e prova do bloqueio. Evidência: `estudo/d12/`, `.github/`, PR 3 e PR 6 e seção "D12" deste diário. | nginx vulnerável achado e corrigido. Backlog em `estudo/d12/triagem.md`. Sem Azure DevOps (issues do GitHub). Módulo finalizado pelo desenvolvedor em 28/12/2026, com o checklist marcado. Próxima ação: conferir o projeto final. |
