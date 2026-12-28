@@ -436,6 +436,45 @@ Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 
 Itens marcados com a confirmação do desenvolvedor em 28/12/2026. Módulo finalizado.
 
+## Retrospectiva do percurso
+
+Escrita em 28/12/2026 a partir do diário, com a avaliação do desenvolvedor, e confirmada por ele na mesma data.
+
+**O que foi percorrido:** os 12 módulos, de 15/12 a 28/12/2026. O D1 comparou um pedido informal com o fluxo do OpenSpec em uma mudança pequena. Do D2 ao D10, a demanda de impedir a exclusão de categoria com lançamentos foi da descoberta ao arquivamento; o D11 mudou um requisito dela e o D12 tratou da segurança.
+
+**O que funcionou:**
+- **Decidir antes do código.** No D1, o pedido informal deixou suposições que só apareceram ao reler o código, como o 404 que na prática virava HTTP 400. Com o fluxo, elas viraram decisões escritas.
+- **Olhar o código já na descoberta.** No D2 apareceu que a tela anunciava "excluída" mesmo quando a exclusão falhava. Sem corrigir isso, o bloqueio da API não seria visto.
+- **Revisão em contexto separado.** Achou um bloqueador na especificação (D4), reprovou o design duas vezes antes do código (D6) e apontou a falta de teste automático da FK `Restrict` (D10).
+- **Provar que os testes falham.** No D9, a tela foi estragada de propósito e os 6 testes de bloqueio falharam. No D11, os três testes conferidos também falharam sem o código que protegem.
+- **Esteira de segurança.** Achou um problema real (nginx vulnerável) e bloqueou o PR de prova.
+
+**O que deu errado ou custou caro:**
+- **Custo do fluxo em mudança pequena.** No D1, foram quatro documentos para 15 linhas de código.
+- **Ambiente desatualizado.** No D11, a primeira execução da corrida teve 18 falhas porque os contêineres ainda eram os do D10, e a evidência dela foi sobrescrita. No D9, a tela pareceu anunciar uma exclusão que não aconteceu; a causa provável, não confirmada, é uma versão antiga da tela.
+- **Falha no próprio roteiro.** No D10, a primeira execução do 8.5 acusou um erro que era do script, e foi preciso repetir.
+- **Especificação alterada depois do Gate 1.** Os cenários do registro de falha mudaram no D6, com aceite do PO.
+
+**O que ficou em aberto:**
+- **Desempenho não medido.** Nenhum requisito tem meta numérica. A rubrica do curso cita "desempenho medido" no nível esperado; não se criou uma meta depois só para cumprir o item.
+- **Ciclo completo sozinho.** Pelo guia, a trilha só está finalizada quando o desenvolvedor repete sozinho o ciclo completo em uma mudança nova. Isso ainda não aconteceu.
+- **Registro de falha.** Faltam a base legal, o prazo de guarda e um destino durável.
+- **Segurança.** O ZAP não faz login, a análise do C# foi parcial e há itens no backlog, como o texto de erro interno devolvido ao usuário (`estudo/d12/triagem.md`).
+- **Limites dos testes.** A prova de mutação do D9 cobriu só os testes de bloqueio, e a revisão do código do D11 não teve contexto independente.
+
+**Na minha avaliação:**
+- **SDD e OpenSpec ao mesmo tempo ficou confuso.** Eu separaria: primeiro o ciclo sem o OpenSpec, para entender o SDD, e em seguida com o OpenSpec, para entender melhor cada passo.
+- **A ordem das etapas ficou nebulosa.**
+- **Azure DevOps complicou.** O percurso deveria focar no GitHub, cujo funcionamento tivemos de buscar à parte.
+- **Coisas demais ao mesmo tempo.** Eu focaria em uma de cada vez: a exclusão de categoria e, em algo totalmente separado, as mensagens de erro. Este foi um erro meu, de primeira vez.
+
+**O que eu faria diferente (além do que está acima; sugestões do agente):**
+- Perguntar no D3 se há meta de desempenho e registrar o número ou o motivo de não haver.
+- Reconstruir os contêineres antes de cada roteiro e guardar cada execução em um arquivo próprio.
+- Escrever os testes antes do código e vê-los falhar, em vez de provar isso depois.
+- Montar a esteira de segurança antes da implementação, e não no último módulo.
+- Usar o critério de rigor do D1 para escolher entre o fluxo completo e a alteração direta.
+
 ## Módulos
 
 | Data e módulo | Papel exercido | Leitura finalizada | Exercício e evidência | Erros, decisões e próxima ação |
