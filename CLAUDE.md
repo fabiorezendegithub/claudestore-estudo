@@ -13,11 +13,12 @@ Solução `ClaudeStore.slnx`; os 4 projetos usam `net10.0`, nullable reference t
 - `ClaudeStore.E2E/`: testes de interface (xUnit e Playwright), **fora da solução**: `dotnet build` e `dotnet test` não o compilam nem o rodam. Ver `ClaudeStore.E2E/LEIAME.md`
 - `openspec/`: mudanças em `changes/`, especificações vigentes em `specs/`
 - `docs/vocabulario.md`: termos das linhas "Regra:" das especificações (no negócio, `Transaction` é **lançamento**)
+- `.github/`: esteira de segurança (SAST, SCA e DAST) e seus scripts; guia em `estudo/d12/esteira.md`. A `main` é protegida: só recebe mudança por PR, com os checks aprovados
 - `estudo/` e `study-log.md`: evidências e diário do curso de SDD
 
 ## Comandos
 
-O que foi testado nesta máquina, e com qual resultado, está em `estudo/d5/01-mapa-de-comandos.md`. Os testes E2E foram rodados pela última vez em 22/12/2026 (D11), com 29 de 29 aprovados (`estudo/d11/e2e-resultado.txt`).
+O que foi testado nesta máquina, e com qual resultado, está em `estudo/d5/01-mapa-de-comandos.md`. Os testes E2E foram rodados pela última vez em 28/12/2026 (D12), com 29 de 29 aprovados (`estudo/d12/e2e-resultado.txt`).
 
 ```bash
 dotnet restore
@@ -79,6 +80,7 @@ Uma mudança só está **finalizada** quando:
 - os testes E2E (`dotnet test ClaudeStore.E2E`, com o Docker no ar) foram rodados e passam, com o resultado guardado em `estudo/`, se a mudança tiver cenários observáveis na interface; o `dotnet test` da solução não os roda (`docs/adr/0003-testes-de-interface-com-playwright-fora-do-dotnet-test.md`);
 - `openspec validate <mudança> --strict` passa, se houver mudança OpenSpec;
 - a documentação afetada está atualizada;
+- os checks da esteira de segurança passam no PR;
 - o diff não tem segredo (senha, token ou connection string real).
 
 ## Proibições e confirmações

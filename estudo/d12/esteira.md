@@ -121,9 +121,9 @@ Esperado: regra 10062 do ZAP (PII Disclosure), risco Alto.
 
 ## Limitações
 
-- **SAST:** usa `build-mode: none`, que o GitHub oferece para C# e dispensa compilar. A documentação cita só `.cshtml`; o `.razor` aparece no código-fonte do extrator do CodeQL, mas falta confirmar aqui, no log da primeira execução. O Bootstrap copiado em `wwwroot/lib` fica fora.
+- **SAST:** usa `build-mode: none`, que o GitHub oferece para C# e dispensa compilar. A documentação cita só `.cshtml`; o `.razor` aparece no código-fonte do extrator do CodeQL, e a execução de 23/12/2026 extraiu os 21 arquivos `.razor`; a análise C#, porém, registrou erros de compilação (ver `triagem.md`). O Bootstrap copiado em `wwwroot/lib` fica fora.
 - **SCA:** não cobre o Bootstrap copiado nem as imagens base do Docker.
-- **DAST, login:** o ZAP entra **sem login**. Categorias, lançamentos e relatórios respondem 401, então o que há atrás do login **não é testado**. O próximo passo seria criar um usuário de teste dentro do job.
+- **DAST, login:** o ZAP entra **sem login**. As rotas protegidas recusam (401, ou redirecionamento 302 para uma página de login que não existe), então o que há atrás do login **não é testado**. O próximo passo seria criar um usuário de teste dentro do job.
 - **DAST, ambiente:** a "homologação" é temporária, em HTTP e em modo Development, com o banco do próprio Compose. Problemas só de produção (HTTPS, cookies seguros) não aparecem.
 - **DAST, regras:** no Web, a varredura é passiva. Na API é ativa, com a política reduzida do ZAP, que não inclui, por exemplo, XSS refletido.
 - **ZAP:** a imagem é fixa, mas ele atualiza as próprias regras ao iniciar. Um alerta novo pode surgir sem mudança no código.
