@@ -413,7 +413,7 @@ Itens marcados com a confirmação do desenvolvedor em 22/12/2026.
 
 **Agente (23/12/2026):** permissões classificadas em permitir, perguntar e negar (`estudo/d12/politica-permissoes.md`): as negativas passaram de 27 para 117 e as perguntas de 14 para 87, sem nenhuma liberação nova. Gatilho no fim da sessão roda `openspec validate --all --strict` quando `openspec/` mudou, bloqueia uma vez se falhar e grava registro; 14 de 14 casos simulados e um disparo real. Avaliação de MCP: nenhum novo (`estudo/d12/avaliacao-mcp.md`).
 
-**Esteira (23/12/2026):** `.github/workflows/seguranca.yml`, com CodeQL (SAST), vulnerabilidades e licenças (SCA) e ZAP (DAST), em PR, na `main` e diariamente. Guia em `estudo/d12/esteira.md`.
+**Esteira (23/12/2026):** `.github/workflows/seguranca.yml`, com CodeQL (SAST), vulnerabilidades e licenças (SCA) e ZAP (DAST), em PR e na `main`; só o SCA roda também diariamente. Guia em `estudo/d12/esteira.md`.
 
 **Primeiro achado real:** o DAST bloqueou o PR 3 (nginx com vulnerabilidades conhecidas), abriu a issue 5 (P1) ligada à Feature (issue 4). Corrigido com `nginx:1.30.9-alpine`; PR mesclado (`975e3c9`) e issue fechada.
 

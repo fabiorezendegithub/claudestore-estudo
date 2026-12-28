@@ -1,6 +1,6 @@
 # D12, passos 1 a 4: esteira de segurança no GitHub Actions
 
-**Situação em 23/12/2026:** arquivos escritos e testados no computador com dados simulados. **Nada rodou no GitHub ainda.**
+**Situação em 28/12/2026:** a esteira está na `main` e roda no GitHub desde 23/12/2026. Os passos de implantação abaixo ficam como registro.
 
 O curso usa Azure DevOps. Aqui a esteira é GitHub Actions, e o "Bug P1" é uma **issue com o rótulo `P1`**, ligada a uma issue com o rótulo `feature`.
 
